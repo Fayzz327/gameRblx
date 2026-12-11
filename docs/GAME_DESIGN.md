@@ -58,7 +58,7 @@ Setiap mobil memiliki **1 Elemen Bawaan permanen** yang selalu dipertahankan saa
 | **Api (Fire)** | *Oil Spill & Ignite* | Dodge jatuhkan minyak; Boost/Skill Api membakar jadi zona api DoT. | Transisi zona `Oil -> Burning` divalidasi di server. |
 | **Angin (Wind)** | *Aero Glide* | Terbang sementara melewati jebakan darat & tabrakan bawah. | Batasi durasi & `maxAltitude` agar tidak keluar map. |
 | **Batu (Earth)** | *Submerge* | Menyelam bawah tanah (kebal serangan darat), lalu meledak ke atas (*Knockup*). | Mesh ditenggelamkan + `CollisionGroup`; collider tetap di lantai (anti-*void*). |
-| **Petir (Lightning)** | *Volt Blink* | Dash/teleport jarak pendek (*micro-blink*) + *Chain Shock* (ganggu CD lawan). | Validasi jarak blink & raycast halangan di server. |
+| **Petir (Lightning)** | *Volt Surge* | Dash zig-zag berkecepatan tinggi + *Chain Shock* (ganggu CD lawan). | Gerakan dash cepat di permukaan (bukan teleport) agar tidak tumpang tindih dengan *Void*. |
 | **Air (Water)** | *Hydro Surge* | Selancar gelombang cepat, dorong lawan, & beri status *Wet*. | Status *Wet* memicu reaksi ekstra dengan Es/Petir. |
 | **Metal (Steel)** | *Iron Guard* | Mode baja berat: anti-knockback + bonus damage *ramming*. | Tambah massa efektif sementara & reduksi impulse masuk. |
 | **Racun (Toxic)** | *Venom Trail* | Jejak kabut/cairan korosif yang mengikis HP (DoT) & durability *Armor*. | Tick damage berkala di server (maks stack dibatasi). |
@@ -68,10 +68,12 @@ Setiap mobil memiliki **1 Elemen Bawaan permanen** yang selalu dipertahankan saa
 | Elemen Khusus | Mekanik Dodge / Gerak Khas | Efek Pertarungan |
 | --- | --- | --- |
 | **Bayangan (Shadow)** | *Phase Cloak* | Semi-transparan singkat + efek *Curse* (memutus/mengganggu *Shift-Lock* lawan). |
-| **Cahaya (Light)** | *Prism Dash* | Laju lurus berkecepatan tinggi + efek *Flash* (silau singkat). |
+| **Cahaya (Light)** | *Prism Dash* | *Light-Speed Dash* lurus super cepat dengan jejak sinar + efek *Flash* (silau singkat). |
 | **Gravitasi (Gravity)** | *Zero-G / Gravity Well* | Mengubah bobot mobil & menarik/mengangkat lawan atau membelokkan proyektil. |
-| **Waktu (Chrono)** | *Time Rewind* | Mengembalikan posisi (& sebagian HP) 1.5–2 detik ke belakang; zona *Time Slow* melambatkan gerak & CD lawan. |
-| **Dimensi (Void)** | *Rift Blink* | Menembus celah dimensi singkat + *Dimensional Tear* yang merusak *Armor* & memutus boost lawan. |
+| **Waktu (Chrono)** | *Time Rewind* | Teleport balik ke posisi (& sebagian HP) 1,5–2 detik lalu; zona *Time Slow* melambatkan gerak & CD lawan. |
+| **Dimensi (Void)** | *Warp Teleport* & *Twin Portal* | **Eksklusif Teleport sejati:** berpindah instan ke arah gerak/samping target *Shift-Lock* + pasang 2 portal di arena & *Dimensional Tear* (merusak *Armor*). |
+
+> **Aturan Balance Teleport (`Void` & `Chrono`):** Wajib validasi `maxRange` + *raycast* halangan di server (anti-tembus dinding/keluar arena) serta *telegraph* visual singkat `0,25–0,35 detik` di titik muncul agar lawan tetap memiliki ruang reaksi di PvP/Ranked.
 
 ### C. Sistem Combine Elemen (Dual System)
 1. **Fusion di Garasi / Jam Tangan (Hybrid Element):**
@@ -86,7 +88,9 @@ Setiap mobil memiliki **1 Elemen Bawaan permanen** yang selalu dipertahankan saa
    - `Racun + Alam` → **Blightthorn** (akar beracun yang mengikis HP + *Root*)
    - `Api + Bayangan` → **Darkflame** (api ungu yang menghambat pemulihan *Core*/CD)
    - `Gravitasi + Dimensi` → **Event Horizon** (tarikan vakum + ledakan dimensi)
-   - `Waktu + Cahaya` → **Chrono Nova** (dash instan + *Time Freeze* singkat)
+   - `Dimensi + Cahaya` → **Flash Warp** (teleport instan + ledakan cahaya silau di titik muncul)
+   - `Dimensi + Waktu` → **Paradox / Spacetime** (menaruh jangkar bayangan & bisa *swap/teleport* posisi)
+   - `Waktu + Cahaya` → **Chrono Nova** (*light-speed dash* + *Time Freeze* singkat)
 2. **Elemental Reaction Live di Arena (Saat Battle):**
    Terpicu otomatis saat 2 efek/zona elemen bertemu di arena (dari 1 pemain maupun antar pemain di FFA/2v2):
    - `Air (Wet) + Petir` → **Electro-Shock** (sambaran area + stun singkat)
