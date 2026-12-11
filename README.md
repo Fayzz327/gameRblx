@@ -1,26 +1,30 @@
 # gameRblx
 
-**Map Roblox battle PvP mobil yang sudah dimodifikasi dan dikendalikan lewat jam tangan.**
+**Game Roblox battle PvP mobil modifikasi yang dikendalikan melalui Jam Tangan (Watch Car) — dengan kamera FPP/TPP, Shift-Lock, 4 elemen bawaan, sistem rarity & sinergi part, PvE mobil aura jahat, Ranked, FFA 4–8 pemain, dan AFK Spot.**
 
-Repository ini menggunakan arsitektur [Rojo](https://rojo.space/) (Luau) sehingga seluruh source code, struktur sistem, dan catatan progres pengembangan dapat dilacak langsung di GitHub tanpa menimpa aset map 3D yang dikerjakan di Roblox Studio.
+> Dokumentasi desain lengkap tersedia di [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md).
 
 ---
 
 ## Progress & Roadmap
 
-- [x] **Phase 1: Fondasi & Arsitektur**
-  - Setup struktur proyek Rojo (`default.project.json`) & `.gitignore`
-  - Shared module (`Types`, `Config`, `Remotes`)
-  - Kerangka server services (`VehicleService`, `CombatService`, `WatchService`, `MatchService`)
-  - Kerangka client controller (`WatchController`) & bootstrap script
-- [ ] **Phase 2: Sistem Jam Tangan & HUD**
-  - UI/HUD jam tangan interaktif, status HP/Boost/Shield, cooldown indicator, & animasi jam tangan
-- [ ] **Phase 3: Sistem Mobil Modifikasi & Loadout**
-  - Model fisik mobil modifikasi di Workspace, sistem pemasangan chassis/senjata/booster/armor, & physics kendaraan
-- [ ] **Phase 4: Sistem Battle PvP & Combat**
-  - Sistem targeting/proyektil senjata, validasi hit spasial di server, efek ledakan, & kill feed
-- [ ] **Phase 5: Arena & Match Loop**
-  - Arena battle PvP, spawn point mobil/pemain, sistem skor, & leaderboard ronde
+- [x] **Phase 0: Perencanaan & Fondasi Rojo**
+  - Setup struktur proyek Rojo (`default.project.json`), `.gitignore`, & kerangka awal `src/`
+  - Finalisasi dokumen desain [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) (FPP/TPP, Shift-Lock, Watch HUD ringkas pojok kiri atas, 4 elemen bawaan, rumus rarity vs sinergi, PvE skill leveling, PvP/Ranked/FFA, & AFK Spot)
+- [ ] **Phase 1: Core RC Physics, FPP/TPP, Shift-Lock, 4 Elemen & Watch HUD**
+  - Kendali mobil RC + sistem kerusakan 4 bagian (`Armor`, `Engine`, `Core`, `Tires`)
+  - Kamera FPP/TPP (`V`) + Shift-Lock target (`Shift`)
+  - Watch HUD bulat ringkas & clean di pojok kiri atas + hotbar skill bawah
+  - Mekanik 4 elemen bawaan (*Es*, *Api*, *Angin*, *Batu*)
+- [ ] **Phase 2: Sistem Rarity, Sinergi Part, Garasi & DataStore**
+  - Klasifikasi rarity (`Common`–`Legendary`) + kalkulator sinergi & efek combo unik
+  - UI Garasi & penyimpanan data pemain (*session-locked DataStore*)
+- [ ] **Phase 3: PvE Mobil Aura Jahat (NPC) & Level per Skill**
+  - NPC mobil aura jahat bertingkat + sistem EXP & level terpisah per skill
+- [ ] **Phase 4: Mode PvP Casual, Ranked & Arena FFA (4–8 Pemain)**
+  - Match loop, matchmaking Ranked, & Arena FFA 4–8 pemain
+- [ ] **Phase 5: AFK Spot, Skin & Polish**
+  - Zona AFK drop item langka (validasi server), skin jam/mobil, VFX/SFX, & aset 3D final
 
 ---
 
@@ -29,52 +33,26 @@ Repository ini menggunakan arsitektur [Rojo](https://rojo.space/) (Luau) sehingg
 ```text
 gameRblx/
 ├── default.project.json        # Mapping Rojo ke ReplicatedStorage, ServerScriptService, StarterPlayerScripts
+├── docs/
+│   └── GAME_DESIGN.md          # Blueprint lengkap mekanik, rumus balance, & arsitektur fitur
+├── src/
+│   ├── shared/                 # ReplicatedStorage.Shared (Types, Config, Remotes)
+│   ├── server/                 # ServerScriptService.Server (Services & bootstrap)
+│   └── client/                 # StarterPlayer.StarterPlayerScripts.Client (Controllers & bootstrap)
 ├── .gitignore
-├── README.md
-└── src/
-    ├── shared/                 # Dipetakan ke ReplicatedStorage.Shared
-    │   ├── Types.luau          # Definisi tipe data Luau (--!strict)
-    │   ├── Config.luau         # Konfigurasi match, kendaraan, cooldown jam tangan, & default loadout
-    │   └── Remotes.luau        # Helper inisialisasi & akses RemoteEvent
-    ├── server/                 # Dipetakan ke ServerScriptService.Server
-    │   ├── init.server.luau    # Bootstrap server & loop Heartbeat
-    │   └── Services/
-    │       ├── VehicleService.luau  # State mobil per pemain, boost, shield, & damage
-    │       ├── CombatService.luau   # Validasi serangan & broadcast event combat
-    │       ├── WatchService.luau    # Penerima perintah jam tangan & validasi cooldown server
-    │       └── MatchService.luau    # Siklus fase match (Lobby -> Countdown -> InProgress -> Intermission)
-    └── client/                 # Dipetakan ke StarterPlayer.StarterPlayerScripts.Client
-        ├── init.client.luau    # Bootstrap client & listener Match/Combat event
-        └── Controllers/
-            └── WatchController.luau # Input jam tangan lokal & sinkronisasi state mobil
+└── README.md
 ```
 
-> **Catatan:** `default.project.json` sengaja tidak mengatur `Workspace` agar map 3D dan model mobil yang dibuat di Roblox Studio tetap aman saat melakukan sinkronisasi Rojo.
-
----
-
-## Kontrol Keyboard Sementara (Watch Controller)
-
-Selama UI jam tangan belum dibuat, kendali jam tangan menggunakan tombol keyboard berikut:
-
-| Tombol | Perintah Jam Tangan | Fungsi |
-| --- | --- | --- |
-| `F` | `SummonCar` / `RecallCar` | Memanggil atau menarik kembali mobil modifikasi |
-| `LeftShift` | `ActivateBoost` | Mengaktifkan nitro boost menggunakan energi boost |
-| `E` | `ToggleShield` | Mengaktifkan perisai pelindung sementara |
-| `Q` | `FireWeapon` | Menembakkan senjata mobil |
+> **Catatan:** `default.project.json` tidak menimpa `Workspace` agar map 3D dan model di Roblox Studio tetap aman saat sinkronisasi Rojo.
 
 ---
 
 ## Cara Sinkronisasi ke Roblox Studio (Rojo)
 
-1. Pastikan [Rojo](https://rojo.space/docs/v7/getting-started/installation/) sudah terpasang di komputer lokal dan plugin Rojo aktif di Roblox Studio.
-2. Clone repository ini, lalu jalankan server sinkronisasi live dari root proyek:
-   ```bash
-   rojo serve
-   ```
-   Lalu klik **Connect** pada plugin Rojo di Roblox Studio.
-3. Atau untuk mem-build file `.rbxl` secara langsung:
-   ```bash
-   rojo build -o gameRblx.rbxl
-   ```
+```bash
+# Sinkronisasi live ke plugin Rojo di Roblox Studio
+rojo serve
+
+# Atau build langsung menjadi file place .rbxl
+rojo build -o gameRblx.rbxl
+```
