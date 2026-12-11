@@ -1,0 +1,18 @@
+# Roblox Studio build & lock artifacts
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.rbxl.lock
+*.rbxlx.lock
+
+# Generated tooling & package directories
+sourcemap.json
+Packages/
+ServerPackages/
+DevPackages/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
