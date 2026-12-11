@@ -1,6 +1,6 @@
 # gameRblx
 
-**Game Roblox battle PvP mobil modifikasi yang dikendalikan melalui Jam Tangan (Watch Car) — dengan kamera FPP/TPP, Shift-Lock, 4 elemen bawaan, sistem rarity & sinergi part, PvE mobil aura jahat, Ranked, FFA 4–8 pemain, dan AFK Spot.**
+**Game Roblox battle PvP mobil modifikasi yang dikendalikan melalui Jam Tangan (Watch Car) — dengan kamera FPP/TPP, Shift-Lock, 14 elemen (9 Dasar + 5 Khusus) lengkap dengan Combine (Fusion & Reaction) & Evolve 3 Tier, sistem rarity & sinergi part, PvE mobil aura jahat, Ranked, FFA 4–8 pemain, dan AFK Spot.**
 
 > Dokumentasi desain lengkap tersedia di [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md).
 
@@ -10,21 +10,22 @@
 
 - [x] **Phase 0: Perencanaan & Fondasi Rojo**
   - Setup struktur proyek Rojo (`default.project.json`), `.gitignore`, & kerangka awal `src/`
-  - Finalisasi dokumen desain [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) (FPP/TPP, Shift-Lock, Watch HUD ringkas pojok kiri atas, 4 elemen bawaan, rumus rarity vs sinergi, PvE skill leveling, PvP/Ranked/FFA, & AFK Spot)
-- [ ] **Phase 1: Core RC Physics, FPP/TPP, Shift-Lock, 4 Elemen & Watch HUD**
+  - Finalisasi dokumen desain [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) (FPP/TPP, Shift-Lock, Watch HUD ringkas pojok kiri atas, 9 Elemen Dasar + 5 Elemen Khusus, Combine Fusion & Reaction, Evolve 3 Tier, rumus rarity vs sinergi, PvE skill leveling, PvP/Ranked/FFA, & AFK Spot)
+- [ ] **Phase 1: Core RC Physics, FPP/TPP, Shift-Lock, ElementRegistry & Watch HUD**
   - Kendali mobil RC + sistem kerusakan 4 bagian (`Armor`, `Engine`, `Core`, `Tires`)
   - Kamera FPP/TPP (`V`) + Shift-Lock target (`Shift`)
   - Watch HUD bulat ringkas & clean di pojok kiri atas + hotbar skill bawah
-  - Mekanik 4 elemen bawaan (*Es*, *Api*, *Angin*, *Batu*)
-- [ ] **Phase 2: Sistem Rarity, Sinergi Part, Garasi & DataStore**
+  - Fondasi modular `ElementRegistry` + 4 elemen inti (*Es*, *Api*, *Angin*, *Batu*) & reaksi arena dasar
+- [ ] **Phase 2: Sistem Rarity, Sinergi Part, Ekspansi Elemen & Garasi (+ DataStore)**
   - Klasifikasi rarity (`Common`–`Legendary`) + kalkulator sinergi & efek combo unik
+  - Ekspansi 5 elemen dasar lainnya (*Petir*, *Air*, *Metal*, *Racun*, *Alam*) + sistem **Fusion & Reaction**
   - UI Garasi & penyimpanan data pemain (*session-locked DataStore*)
-- [ ] **Phase 3: PvE Mobil Aura Jahat (NPC) & Level per Skill**
-  - NPC mobil aura jahat bertingkat + sistem EXP & level terpisah per skill
+- [ ] **Phase 3: PvE Mobil Aura Jahat (NPC), Level per Skill & Evolusi Elemen**
+  - NPC mobil aura jahat bertingkat + Boss NPC, sistem EXP per skill, & **Evolve Tier 2–3**
 - [ ] **Phase 4: Mode PvP Casual, Ranked & Arena FFA (4–8 Pemain)**
   - Match loop, matchmaking Ranked, & Arena FFA 4–8 pemain
-- [ ] **Phase 5: AFK Spot, Skin & Polish**
-  - Zona AFK drop item langka (validasi server), skin jam/mobil, VFX/SFX, & aset 3D final
+- [ ] **Phase 5: 5 Elemen Khusus, AFK Spot, Skin & Polish**
+  - 5 Elemen Khusus (*Shadow*, *Light*, *Gravity*, *Chrono*, *Void*), zona AFK drop item & Evolution Core (validasi server), skin jam/mobil, VFX/SFX, & aset 3D final
 
 ---
 

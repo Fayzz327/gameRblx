@@ -47,16 +47,67 @@ Dokumen acuan resmi untuk pengembangan game Roblox **battle PvP mobil modifikasi
 
 ---
 
-## 3. Sistem 4 Elemen Bawaan Mobil
+## 3. Sistem Elemen Bawaan, Combine (Fusion & Reaction) & Evolve
 
-Setiap mobil memiliki **1 Elemen Bawaan permanen** yang selalu dipertahankan saat mengganti part. Kombinasi part berfungsi memperkuat atau memicu efek tambahan dari elemen tersebut.
+Setiap mobil memiliki **1 Elemen Bawaan permanen** yang selalu dipertahankan saat mengganti part. Part mobil, *Element Core*, dan *Power Coin* berfungsi memperkuat, menggabungkan (*combine*), atau mengevolusikan elemen tersebut.
 
+### A. 9 Elemen Dasar (Standard Elements)
 | Elemen | Mekanik Dodge / Gerak Khas | Efek Pertarungan | Catatan Implementasi Roblox |
 | --- | --- | --- | --- |
-| **Es (Ice)** | *Ice Slide / Drift* | Meninggalkan zona es licin yang membuat lawan kehilangan traksi (*slip*) & melambat. | Kurangi gaya gesek lateral (*lateral damping*) mobil lawan saat berada di zona es. |
-| **Api (Fire)** | *Oil Spill & Ignite* | Dodge menjatuhkan minyak; Boost/Skill Api membakar minyak menjadi zona api DoT / ledakan. | Transisi state zona `Oil -> Burning` divalidasi di server. |
-| **Angin (Wind)** | *Aero Glide* (Terbang Sementara) | Melayang singkat di atas arena untuk melewati jebakan darat & tabrakan bawah. | Batasi durasi & `maxAltitude` agar tidak bisa keluar map. |
-| **Batu (Earth)** | *Submerge* (Masuk Tanah) | Menyelam ke bawah permukaan (kebal serangan darat), lalu muncul dengan hentakan AoE (*knockback*). | Mesh ditenggelamkan secara visual + `CollisionGroup` khusus; collider tetap di lantai agar tidak jatuh ke *void*. |
+| **Es (Ice)** | *Ice Slide* | Jejak es licin (*Slow / Slip* pada ban lawan). | Kurangi gaya gesek lateral mobil lawan di zona es. |
+| **Api (Fire)** | *Oil Spill & Ignite* | Dodge jatuhkan minyak; Boost/Skill Api membakar jadi zona api DoT. | Transisi zona `Oil -> Burning` divalidasi di server. |
+| **Angin (Wind)** | *Aero Glide* | Terbang sementara melewati jebakan darat & tabrakan bawah. | Batasi durasi & `maxAltitude` agar tidak keluar map. |
+| **Batu (Earth)** | *Submerge* | Menyelam bawah tanah (kebal serangan darat), lalu meledak ke atas (*Knockup*). | Mesh ditenggelamkan + `CollisionGroup`; collider tetap di lantai (anti-*void*). |
+| **Petir (Lightning)** | *Volt Blink* | Dash/teleport jarak pendek (*micro-blink*) + *Chain Shock* (ganggu CD lawan). | Validasi jarak blink & raycast halangan di server. |
+| **Air (Water)** | *Hydro Surge* | Selancar gelombang cepat, dorong lawan, & beri status *Wet*. | Status *Wet* memicu reaksi ekstra dengan Es/Petir. |
+| **Metal (Steel)** | *Iron Guard* | Mode baja berat: anti-knockback + bonus damage *ramming*. | Tambah massa efektif sementara & reduksi impulse masuk. |
+| **Racun (Toxic)** | *Venom Trail* | Jejak kabut/cairan korosif yang mengikis HP (DoT) & durability *Armor*. | Tick damage berkala di server (maks stack dibatasi). |
+| **Alam (Nature)** | *Vine Grapple / Thorn Dash* | Menebar akar berduri (*Root/Slow*) + regenerasi tipis kondisi part/HP. | Area akar mengikat kecepatan lawan singkat. |
+
+### B. 5 Elemen Khusus (Special Elements — Rare / Boss / Event Unlock)
+| Elemen Khusus | Mekanik Dodge / Gerak Khas | Efek Pertarungan |
+| --- | --- | --- |
+| **Bayangan (Shadow)** | *Phase Cloak* | Semi-transparan singkat + efek *Curse* (memutus/mengganggu *Shift-Lock* lawan). |
+| **Cahaya (Light)** | *Prism Dash* | Laju lurus berkecepatan tinggi + efek *Flash* (silau singkat). |
+| **Gravitasi (Gravity)** | *Zero-G / Gravity Well* | Mengubah bobot mobil & menarik/mengangkat lawan atau membelokkan proyektil. |
+| **Waktu (Chrono)** | *Time Rewind* | Mengembalikan posisi (& sebagian HP) 1.5–2 detik ke belakang; zona *Time Slow* melambatkan gerak & CD lawan. |
+| **Dimensi (Void)** | *Rift Blink* | Menembus celah dimensi singkat + *Dimensional Tear* yang merusak *Armor* & memutus boost lawan. |
+
+### C. Sistem Combine Elemen (Dual System)
+1. **Fusion di Garasi / Jam Tangan (Hybrid Element):**
+   Menggabungkan **Elemen Bawaan Mobil + Element Core ke-2** di Watch untuk membentuk elemen *Hybrid* (butuh material fusion dari PvE/Ranked/AFK Spot agar balance rarity terjaga):
+   - `Api + Batu` → **Magma** (bawah tanah + kolam lava cair)
+   - `Es + Angin` → **Blizzard** (terbang sambil menyebar badai es licin)
+   - `Api + Angin` → **Plasma / Solar** (boost super cepat berapi + tembakan energi panas)
+   - `Petir + Metal` → **Electromagnet** (tarikan magnet + setrum area)
+   - `Air + Batu` → **Quicksand** (zona lumpur pengunci gerak & drift)
+   - `Es + Petir` → **Superconductor** (drift super cepat + *Stun* singkat)
+   - `Racun + Angin` → **Venom Mist** (awan racun luas yang bergerak)
+   - `Racun + Alam` → **Blightthorn** (akar beracun yang mengikis HP + *Root*)
+   - `Api + Bayangan` → **Darkflame** (api ungu yang menghambat pemulihan *Core*/CD)
+   - `Gravitasi + Dimensi` → **Event Horizon** (tarikan vakum + ledakan dimensi)
+   - `Waktu + Cahaya` → **Chrono Nova** (dash instan + *Time Freeze* singkat)
+2. **Elemental Reaction Live di Arena (Saat Battle):**
+   Terpicu otomatis saat 2 efek/zona elemen bertemu di arena (dari 1 pemain maupun antar pemain di FFA/2v2):
+   - `Air (Wet) + Petir` → **Electro-Shock** (sambaran area + stun singkat)
+   - `Air (Wet) + Es` → **Deep Freeze** (membeku lebih lama)
+   - `Api + Angin` → **Firestorm** (memperluas & mendorong zona api)
+   - `Api + Air` → **Steam Cloud** (kabut uap pemutus pandangan/*Shift-Lock*)
+   - `Api + Racun` → **Toxic Blast** (ledakan gas beracun instan)
+   - `Alam + Air` → **Overgrowth** (akar membesar & memperpanjang *Root*)
+
+### D. Sistem Evolusi Elemen (3 Tier)
+- **Alur Tier:** **Tier 1 (Base)** → **Tier 2 (Ascended)** → **Tier 3 (Awakened)** (contoh: `Api → Blaze → Inferno`, `Es → Frost → Absolute Zero`, `Petir → Volt → Railstorm`).
+- **Syarat Evolve:**
+  1. **Level Skill elemen** mencapai syarat tertentu (diperoleh dari mengalahkan **NPC Mobil Aura Jahat**).
+  2. **Evolution Core / Essence** (drop dari **Boss NPC PvE**, hadiah **Ranked**, atau drop langka dari **AFK Spot**).
+- **Aturan Balance PvP:** Kenaikan stat dari *Evolve* dibatasi (*capped*)—keunggulan utama berupa variasi mekanik taktis baru, **Awakened Power Coin (Ultimate)**, dan upgrade visual aura/layar jam tangan agar tetap adil terhadap sistem rarity & skill pemain.
+
+### E. Arsitektur Data-Driven & Rilis Bertahap
+- Seluruh elemen dikelola lewat **`ElementRegistry`** modular (komponen reusable: *Movement/Dodge*, *HazardZone*, *Projectile*, *StatusEffect*, *ReactionTable*, *FusionRecipes*, *EvolutionTree*).
+- **Gelombang 1 (Phase 1):** Fondasi `ElementRegistry` + 4 elemen inti (`Es`, `Api`, `Angin`, `Batu`) + reaksi arena dasar.
+- **Gelombang 2 (Phase 2–3):** Tambah 5 elemen dasar lainnya (`Petir`, `Air`, `Metal`, `Racun`, `Alam`) + sistem **Fusion & Reaction** lengkap.
+- **Gelombang 3 (Phase 3–5):** Tambah 5 **Elemen Khusus** (`Shadow`, `Light`, `Gravity`, `Chrono`, `Void`) + **Evolusi Tier 2–3** terhubung ke Boss NPC & AFK Spot.
 
 ---
 
@@ -100,17 +151,18 @@ Tujuan: **Build bersinergi + skill pemain bisa mengalahkan build 1 tier lebih ti
 ## 6. Roadmap Implementasi Teknis (Rojo / Luau)
 
 - [x] **Phase 0 — Perencanaan & Blueprint:** Finalisasi GDD (`docs/GAME_DESIGN.md`), desain Watch HUD compact, dan sinkronisasi roadmap.
-- [ ] **Phase 1 — Core RC Physics, Kamera FPP/TPP, Shift-Lock & Watch HUD (Roblox):**
+- [ ] **Phase 1 — Core RC Physics, FPP/TPP, Shift-Lock, `ElementRegistry` & Watch HUD (Roblox):**
   - Custom Raycast/LinearVelocity RC car controller + auto-upright.
-  - Sistem kamera FPP/TPP + Shift-Lock target di client.
+  - Sistem kamera FPP/TPP (`V`) + Shift-Lock target (`Shift`) di client.
   - Watch HUD pojok kiri atas (`ScreenGui` compact) + sistem kerusakan 4 bagian mobil.
-  - Implementasi 4 elemen bawaan (*Ice*, *Fire*, *Wind*, *Earth*) di server & client.
-- [ ] **Phase 2 — Sistem Rarity, Part Synergy Engine & DataStore:**
+  - Fondasi modular `ElementRegistry` + 4 elemen inti (*Es*, *Api*, *Angin*, *Batu*) & reaksi arena dasar.
+- [ ] **Phase 2 — Sistem Rarity, Part Synergy Engine, Ekspansi Elemen & DataStore:**
   - Data katalog part/watch/skill/skin + kalkulator sinergi & combo (`SynergyCalculator`).
+  - Ekspansi 5 elemen dasar lainnya (*Petir*, *Air*, *Metal*, *Racun*, *Alam*) + sistem **Fusion & Reaction**.
   - UI Garasi & penyimpanan data aman berbasis *session-locking*.
-- [ ] **Phase 3 — PvE Mobil Aura Jahat (NPC) & Level per Skill:**
-  - AI mobil NPC bertingkat, spawner aura jahat, sistem EXP per skill, & drop tabel server.
+- [ ] **Phase 3 — PvE Mobil Aura Jahat (NPC), Level per Skill & Evolusi Elemen:**
+  - AI mobil NPC bertingkat + Boss NPC, sistem EXP per skill, drop tabel server, & **Evolusi Tier 2–3**.
 - [ ] **Phase 4 — Mode PvP Casual, Ranked & Arena FFA (4–8 Pemain):**
   - Matchmaking, state ronde FFA/Duel, rating Ranked, & leaderboard.
-- [ ] **Phase 5 — AFK Spot, Skin & Polish:**
-  - Zona AFK server-validated, kosmetik skin jam/mobil, VFX/SFX, & integrasi model 3D Roblox Studio.
+- [ ] **Phase 5 — 5 Elemen Khusus, AFK Spot, Skin & Polish:**
+  - 5 Elemen Khusus (*Shadow*, *Light*, *Gravity*, *Chrono*, *Void*), zona AFK server-validated (drop item langka & Evolution Core), kosmetik skin jam/mobil, VFX/SFX, & integrasi model 3D Roblox Studio.
