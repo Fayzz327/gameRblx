@@ -1,6 +1,6 @@
 # gameRblx
 
-**Game Roblox battle PvP mobil modifikasi yang dikendalikan melalui Jam Tangan (Watch Car) — dengan kamera FPP/TPP, Shift-Lock, 14 elemen (9 Dasar + 5 Khusus) lengkap dengan Combine (Fusion & Reaction) & Evolve 3 Tier, sistem rarity & sinergi part, PvE mobil aura jahat, Ranked, FFA 4–8 pemain, dan AFK Spot.**
+**Game Roblox battle PvP mobil modifikasi yang dikendalikan melalui Jam Tangan (Watch Car) — dengan kamera FPP/TPP, Shift-Lock, 4 Kelas Elemen (`Water → Evolve: Ice`), Sistem Slot & Gacha (`Normal Spin` & `Lucky Spin`), Redeem Code, Combine (Fusion & Reaction) & Evolve 3 Tier, Rarity & Sinergi Part, PvE Mobil Aura Jahat, Ranked, FFA 4–8 Pemain, dan AFK Spot.**
 
 > Dokumentasi desain lengkap tersedia di [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md).
 
@@ -10,7 +10,7 @@
 
 Acuan gaya visual final (*3D Mesh / Blender target*) terinspirasi **Watch Car** versi lebih tajam dan futuristik:
 
-### Roster Lengkap 14 Mobil Elemen (9 Dasar + 5 Khusus)
+### Roster Lengkap 14 Mobil Elemen (4 Kelas + Bentuk Evolusi `Water → Ice`)
 ![All 14 Watch Car Roster](docs/concepts/watch_car_all_14_roster.jpg)
 
 *(Eksplorasi 6 alternatif desain per elemen: [`docs/CONCEPT_ALTERNATIVES.md`](docs/CONCEPT_ALTERNATIVES.md) • Close-up batch awal: [Batch 1](docs/concepts/watch_car_concept_sheet.jpg) • [Batch 2](docs/concepts/watch_car_standard_cars_sheet.jpg) • [Batch 3](docs/concepts/watch_car_special_cars_sheet.jpg))*
@@ -24,7 +24,7 @@ Acuan gaya visual final (*3D Mesh / Blender target*) terinspirasi **Watch Car** 
 
 Model blockout Luau sementara yang otomatis terpasang ke soket modular untuk kebutuhan playtest sebelum aset `.fbx` / `MeshPart` final di-import ke Roblox Studio:
 
-### 14 Mobil Elemen (9 Dasar + 5 Khusus)
+### 14 Mobil Elemen (Base + Evolve `Ice`)
 ![14 Watch Car Elemental Blockout Models](docs/previews/cars_14_preview.png)
 
 ### 20 Part Modular (4 Slot × 5 Rarity)
@@ -36,26 +36,25 @@ Model blockout Luau sementara yang otomatis terpasang ke soket modular untuk keb
 
 - [x] **Phase 0: Perencanaan & Fondasi Rojo**
   - Setup struktur proyek Rojo (`default.project.json`), `.gitignore`, & kerangka awal `src/`
-  - Finalisasi dokumen desain [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md)
-- [x] **Phase 0.5: Aset Kasar (Blockout 3D) 14 Mobil & 20 Part Modular**
-  - Katalog **14 Mobil Elemen** (9 Elemen Dasar + 5 Elemen Khusus) & **20 Part Modular** (4 slot: `Armor`, `Engine`, `Tires`, `Core` × 5 rarity: `Common`–`Legendary`)
-  - Procedural 3D blockout builder (`CarBlockoutBuilder`, `PartBlockoutBuilder`, `BlockoutPrimitives`) lengkap dengan soket standar (`Socket_Armor`, `Socket_Engine`, `Socket_Core`, `Socket_Tires_FL/FR/RL/RR`, `Socket_FPP`, `Socket_TPP`, `Socket_Aura`)
-  - **Asset Showroom (`AssetShowroomBuilder`)** untuk inspeksi langsung semua 14 mobil & 20 part di Roblox Studio + integrasi spawn 3D di `VehicleService`
-- [ ] **Phase 1: Core RC Physics, FPP/TPP, Shift-Lock, ElementRegistry & Watch HUD**
+  - Finalisasi dokumen desain [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) (4 Kelas Elemen, `Water → Evolve: Ice`, Slot & Gacha Normal/Lucky Spin, Redeem Code, FPP/TPP, Shift-Lock, Watch HUD ringkas)
+- [x] **Phase 0.5: Aset Kasar (Blockout 3D) & Acuan Konsep Visual**
+  - Katalog mobil & **20 Part Modular** (`Armor`, `Engine`, `Tires`, `Core` × 5 rarity) + procedural 3D blockout builder & **Asset Showroom**
+  - Konsep visual resmi (`docs/concepts/`) & eksplorasi 6 alternatif/elemen ([`docs/CONCEPT_ALTERNATIVES.md`](docs/CONCEPT_ALTERNATIVES.md))
+- [ ] **Phase 1: Core RC Physics, FPP/TPP, Shift-Lock, `ElementRegistry` & Watch HUD**
   - Kendali mobil RC + penalti kerusakan 4 bagian (`Armor`, `Engine`, `Core`, `Tires`)
   - Kamera FPP/TPP (`V`) + Shift-Lock target (`Shift`)
   - Watch HUD bulat ringkas & clean di pojok kiri atas + hotbar skill bawah
-  - Fondasi modular `ElementRegistry` + 4 elemen inti (*Es*, *Api*, *Angin*, *Batu*) & reaksi arena dasar
-- [ ] **Phase 2: Sistem Rarity, Sinergi Part, Ekspansi Elemen & Garasi (+ DataStore)**
-  - Klasifikasi rarity (`Common`–`Legendary`) + kalkulator sinergi & efek combo unik
-  - Ekspansi 5 elemen dasar lainnya (*Petir*, *Air*, *Metal*, *Racun*, *Alam*) + sistem **Fusion & Reaction**
-  - UI Garasi & penyimpanan data pemain (*session-locked DataStore*)
-- [ ] **Phase 3: PvE Mobil Aura Jahat (NPC), Level per Skill & Evolusi Elemen**
-  - NPC mobil aura jahat bertingkat + Boss NPC, sistem EXP per skill, & **Evolve Tier 2–3**
+  - Fondasi `ElementRegistry` + **4 Elemen Starter** (*Fire*, *Water*, *Wind*, *Earth*) & reaksi arena dasar
+- [ ] **Phase 2: Sistem Slot, Gacha (Normal/Lucky Spin), Redeem Code, Sinergi Part & DataStore**
+  - Slot 1 gratis (pilih 1 dari 4 Starter), Slot 2 gratis via level/progresi, Slot 3+ via Robux Gamepass
+  - Gacha Normal Spin (koin/misi) & Lucky Spin (level kelipatan 10, misi khusus, Robux DevProduct, Redeem Code) + kepatuhan `PolicyService`
+  - Kalkulator Rarity & Sinergi Part, Kelas 2 Advanced (*Lightning*, *Metal*, *Nature*, *Toxic*), Garasi, & *session-locked DataStore*
+- [ ] **Phase 3: PvE Mobil Aura Jahat (NPC), Level per Skill, Misi & Evolusi Elemen**
+  - NPC mobil aura jahat bertingkat + Boss NPC, sistem Misi/Daily Quest, EXP per skill, **Evolve Tier 2–3 (`Water → Ice`, dll.)**, & **Fusion**
 - [ ] **Phase 4: Mode PvP Casual, Ranked & Arena FFA (4–8 Pemain)**
   - Match loop, matchmaking Ranked, & Arena FFA 4–8 pemain
-- [ ] **Phase 5: 5 Elemen Khusus, AFK Spot, Skin & Polish**
-  - 5 Elemen Khusus (*Shadow*, *Light*, *Gravity*, *Chrono*, *Void*), zona AFK drop item & Evolution Core (validasi server), skin jam/mobil, VFX/SFX, & aset 3D final
+- [ ] **Phase 5: Kelas 3–4 (`Eclipse` & `Cosmic`), AFK Spot, Skin & Polish**
+  - `Shadow`, `Light`, `Gravity`, `Chrono`, `Void`, zona AFK server-validated, Robux monetisasi (`MarketplaceService`), skin jam/mobil, VFX/SFX, & aset 3D final
 
 ---
 
