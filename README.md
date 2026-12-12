@@ -6,6 +6,16 @@
 
 ---
 
+## Preview Aset Kasar (Blockout 3D)
+
+### 14 Mobil Elemen (9 Dasar + 5 Khusus)
+![14 Watch Car Elemental Blockout Models](docs/previews/cars_14_preview.png)
+
+### 20 Part Modular (4 Slot × 5 Rarity)
+![20 Modular Car Parts Blockout](docs/previews/parts_20_preview.png)
+
+---
+
 ## Progress & Roadmap
 
 - [x] **Phase 0: Perencanaan & Fondasi Rojo**
