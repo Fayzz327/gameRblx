@@ -4,8 +4,8 @@ Katalog visual berisi **6 alternatif desain unik (`A`–`F`) untuk setiap elemen
 
 **Status Batch:**
 - [x] **Batch 1 (4 Elemen Inti):** `Ice`, `Fire`, `Wind`, `Earth`
-- [ ] **Batch 2 (4 Elemen Dasar):** `Lightning`, `Water`, `Metal`, `Toxic`
-- [ ] **Batch 3 (3 Elemen):** `Nature`, `Shadow`, `Void`
+- [x] **Batch 2 (4 Elemen Dasar):** `Lightning`, `Water`, `Metal`, `Toxic`
+- [ ] **Batch 3 (3 Elemen):** `Nature`, `Shadow` *(preview 3 alternatif sudah tersedia di bawah)*, `Void` *(preview 3 alternatif sudah tersedia di bawah)*
 - [ ] **Batch 4 (3 Elemen Khusus):** `Light`, `Gravity`, `Chrono`
 
 ---
@@ -23,3 +23,27 @@ Katalog visual berisi **6 alternatif desain unik (`A`–`F`) untuk setiap elemen
 
 ### 04. Earth (`A`–`F`)
 ![6 Alternatif Mobil Elemen Earth](concepts/alternatives/04_earth.jpg)
+
+---
+
+## Batch 2 — 4 Elemen Dasar Berikutnya
+
+### 05. Lightning (`A`–`F`)
+![6 Alternatif Mobil Elemen Lightning](concepts/alternatives/05_lightning.jpg)
+
+### 06. Water (`A`–`F`)
+![6 Alternatif Mobil Elemen Water](concepts/alternatives/06_water.jpg)
+
+### 07. Metal (`A`–`F`)
+![6 Alternatif Mobil Elemen Metal](concepts/alternatives/07_metal.jpg)
+
+### 08. Toxic (`A`–`F`)
+![6 Alternatif Mobil Elemen Toxic](concepts/alternatives/08_toxic.jpg)
+
+---
+
+## Preview Awal — Shadow & Void (3 + 3 Alternatif)
+
+*(Versi lengkap 6 alternatif untuk `Nature`, `Shadow`, `Void`, `Light`, `Gravity`, dan `Chrono` akan dilengkapi di Batch 3 & 4.)*
+
+![Preview 3 Alternatif Shadow dan 3 Alternatif Void](concepts/alternatives/shadow_void_3x2_preview.jpg)
