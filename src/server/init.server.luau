@@ -5,6 +5,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Assets = Shared:WaitForChild("Assets")
+local AssetShowroomBuilder = require(Assets:WaitForChild("AssetShowroomBuilder"))
+local Config = require(Shared:WaitForChild("Config"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 
 Remotes.GetFolder()
@@ -19,6 +22,10 @@ VehicleService.Init()
 CombatService.Init(VehicleService)
 WatchService.Init(VehicleService, CombatService)
 MatchService.Init()
+
+if Config.Showroom.EnabledOnStartup then
+	AssetShowroomBuilder.BuildShowroom(Config.Showroom.Origin)
+end
 
 local function onPlayerAdded(player: Player)
 	VehicleService.RegisterPlayer(player)

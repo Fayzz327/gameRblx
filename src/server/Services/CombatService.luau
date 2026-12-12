@@ -10,7 +10,7 @@ local Types = require(Shared:WaitForChild("Types"))
 type VehicleServiceApi = {
 	GetState: (player: Player) -> Types.CarRuntimeState?,
 	GetStateByUserId: (userId: number) -> Types.CarRuntimeState?,
-	ApplyDamage: (targetUserId: number, rawDamage: number) -> (number, number, boolean),
+	ApplyDamage: (targetUserId: number, rawDamage: number, targetSlot: Types.PartSlot?) -> (number, number, boolean),
 }
 
 local CombatService = {}

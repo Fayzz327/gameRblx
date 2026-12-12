@@ -10,9 +10,13 @@
 
 - [x] **Phase 0: Perencanaan & Fondasi Rojo**
   - Setup struktur proyek Rojo (`default.project.json`), `.gitignore`, & kerangka awal `src/`
-  - Finalisasi dokumen desain [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) (FPP/TPP, Shift-Lock, Watch HUD ringkas pojok kiri atas, 9 Elemen Dasar + 5 Elemen Khusus, Combine Fusion & Reaction, Evolve 3 Tier, rumus rarity vs sinergi, PvE skill leveling, PvP/Ranked/FFA, & AFK Spot)
+  - Finalisasi dokumen desain [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md)
+- [x] **Phase 0.5: Aset Kasar (Blockout 3D) 14 Mobil & 20 Part Modular**
+  - Katalog **14 Mobil Elemen** (9 Elemen Dasar + 5 Elemen Khusus) & **20 Part Modular** (4 slot: `Armor`, `Engine`, `Tires`, `Core` × 5 rarity: `Common`–`Legendary`)
+  - Procedural 3D blockout builder (`CarBlockoutBuilder`, `PartBlockoutBuilder`, `BlockoutPrimitives`) lengkap dengan soket standar (`Socket_Armor`, `Socket_Engine`, `Socket_Core`, `Socket_Tires_FL/FR/RL/RR`, `Socket_FPP`, `Socket_TPP`, `Socket_Aura`)
+  - **Asset Showroom (`AssetShowroomBuilder`)** untuk inspeksi langsung semua 14 mobil & 20 part di Roblox Studio + integrasi spawn 3D di `VehicleService`
 - [ ] **Phase 1: Core RC Physics, FPP/TPP, Shift-Lock, ElementRegistry & Watch HUD**
-  - Kendali mobil RC + sistem kerusakan 4 bagian (`Armor`, `Engine`, `Core`, `Tires`)
+  - Kendali mobil RC + penalti kerusakan 4 bagian (`Armor`, `Engine`, `Core`, `Tires`)
   - Kamera FPP/TPP (`V`) + Shift-Lock target (`Shift`)
   - Watch HUD bulat ringkas & clean di pojok kiri atas + hotbar skill bawah
   - Fondasi modular `ElementRegistry` + 4 elemen inti (*Es*, *Api*, *Angin*, *Batu*) & reaksi arena dasar
@@ -33,27 +37,54 @@
 
 ```text
 gameRblx/
-├── default.project.json        # Mapping Rojo ke ReplicatedStorage, ServerScriptService, StarterPlayerScripts
+├── default.project.json                 # Mapping Rojo ke ReplicatedStorage, ServerScriptService, StarterPlayerScripts
 ├── docs/
-│   └── GAME_DESIGN.md          # Blueprint lengkap mekanik, rumus balance, & arsitektur fitur
+│   └── GAME_DESIGN.md                   # Blueprint lengkap mekanik, rumus balance, & arsitektur fitur
 ├── src/
-│   ├── shared/                 # ReplicatedStorage.Shared (Types, Config, Remotes)
-│   ├── server/                 # ServerScriptService.Server (Services & bootstrap)
-│   └── client/                 # StarterPlayer.StarterPlayerScripts.Client (Controllers & bootstrap)
+│   ├── shared/                          # ReplicatedStorage.Shared
+│   │   ├── Types.luau                   # Tipe data Luau (--!strict)
+│   │   ├── Config.luau                  # Konfigurasi match, rarity power/color, default loadout, showroom
+│   │   ├── Remotes.luau                 # Helper inisialisasi & akses RemoteEvent
+│   │   ├── Catalogs/
+│   │   │   ├── CarCatalog.luau          # Katalog 14 mobil elemen (9 Dasar + 5 Khusus)
+│   │   │   └── PartCatalog.luau         # Katalog 20 part modular (4 slot × 5 rarity)
+│   │   └── Assets/
+│   │       ├── BlockoutPrimitives.luau  # Helper Part/Wedge/Socket/WeldConstraint/BillboardGui
+│   │       ├── PartBlockoutBuilder.luau # Builder model 3D kasar untuk 20 part modular
+│   │       ├── CarBlockoutBuilder.luau  # Builder 14 chasis mobil elemen + assembler 4 part
+│   │       └── AssetShowroomBuilder.luau# Generator showroom inspeksi 14 mobil & 20 part di Workspace
+│   ├── server/                          # ServerScriptService.Server
+│   │   ├── init.server.luau             # Bootstrap server + spawn AssetShowroom otomatis
+│   │   └── Services/
+│   │       ├── VehicleService.luau      # State mobil, kerusakan 4 part, & spawn/rakit model 3D
+│   │       ├── CombatService.luau       # Validasi serangan & broadcast event combat
+│   │       ├── WatchService.luau        # Penerima perintah jam tangan & cooldown server
+│   │       └── MatchService.luau        # Siklus fase match
+│   └── client/                          # StarterPlayer.StarterPlayerScripts.Client
+│       ├── init.client.luau             # Bootstrap client
+│       └── Controllers/
+│           └── WatchController.luau     # Input jam tangan & sinkronisasi state mobil
 ├── .gitignore
 └── README.md
 ```
 
-> **Catatan:** `default.project.json` tidak menimpa `Workspace` agar map 3D dan model di Roblox Studio tetap aman saat sinkronisasi Rojo.
+> **Catatan:** `default.project.json` tidak menimpa `Workspace` agar map 3D dan model buatanmu di Roblox Studio tetap aman saat sinkronisasi Rojo.
 
 ---
 
-## Cara Sinkronisasi ke Roblox Studio (Rojo)
+## Cara Melihat Aset Kasar Mobil & Part di Roblox Studio
 
-```bash
-# Sinkronisasi live ke plugin Rojo di Roblox Studio
-rojo serve
-
-# Atau build langsung menjadi file place .rbxl
-rojo build -o gameRblx.rbxl
-```
+1. Jalankan sinkronisasi Rojo dari root proyek:
+   ```bash
+   rojo serve
+   ```
+   Lalu klik **Connect** pada plugin Rojo di Roblox Studio.
+2. **Opsi A — Play Mode (Otomatis):** Tekan **Play / Run** di Roblox Studio. Server otomatis memunculkan **`Workspace.AssetShowroom`** (di koordinat `0, 0.5, -75`) berisi seluruh **14 Mobil Elemen** dan **20 Part Modular**, serta menekan **`F`** akan memanggil mobil modifikasimu tepat di depan karakter.
+3. **Opsi B — Edit Mode (Command Bar):** Tempel baris ini di **Command Bar** Roblox Studio untuk langsung memunculkan dan mengedit model di Viewport tanpa menekan Play:
+   ```lua
+   require(game.ReplicatedStorage.Shared.Assets.AssetShowroomBuilder).BuildShowroom(Vector3.new(0, 0.5, 0))
+   ```
+   Untuk menghapus showroom sementara:
+   ```lua
+   require(game.ReplicatedStorage.Shared.Assets.AssetShowroomBuilder).ClearShowroom()
+   ```

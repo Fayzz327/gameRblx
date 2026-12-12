@@ -17,6 +17,7 @@ local Config = {
 		BoostRegenPerSecond = 12,
 		ShieldDuration = 4,
 		WeaponBaseDamage = 20,
+		SpawnDistanceFromMaster = 10,
 	}),
 	Watch = table.freeze({
 		Cooldowns = table.freeze({
@@ -27,11 +28,30 @@ local Config = {
 			ToggleShield = 8.0,
 		}),
 	}),
+	RarityPower = table.freeze({
+		Common = 12,
+		Uncommon = 16,
+		Rare = 22,
+		Epic = 30,
+		Legendary = 44,
+	}),
+	RarityColors = table.freeze({
+		Common = Color3.fromRGB(160, 174, 192),
+		Uncommon = Color3.fromRGB(56, 211, 108),
+		Rare = Color3.fromRGB(56, 189, 248),
+		Epic = Color3.fromRGB(168, 85, 247),
+		Legendary = Color3.fromRGB(245, 158, 11),
+	}),
 	DefaultLoadout = table.freeze({
-		Chassis = "InterceptorV1",
-		Weapon = "PlasmaTurret",
-		Booster = "NitroCore",
-		Armor = "CompositePlate",
+		CarId = "IceCar",
+		Armor = "SteelBumper",
+		Engine = "InlineTwin",
+		Tires = "StreetGrip",
+		Core = "StandardCell",
+	}),
+	Showroom = table.freeze({
+		EnabledOnStartup = true,
+		Origin = Vector3.new(0, 0.5, -75),
 	}),
 }
 
