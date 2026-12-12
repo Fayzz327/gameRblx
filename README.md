@@ -6,7 +6,17 @@
 
 ---
 
-## Preview Aset Kasar (Blockout 3D)
+## Konsep Visual (Approved Art Direction)
+
+Acuan gaya visual final (*3D Mesh / Blender target*) terinspirasi **Watch Car** versi lebih tajam dan futuristik:
+
+![Watch Car Concept Art Sheet](docs/concepts/watch_car_concept_sheet.jpg)
+
+---
+
+## Preview Aset Kasar (Blockout 3D Playable Placeholder)
+
+Model blockout Luau sementara yang otomatis terpasang ke soket modular untuk kebutuhan playtest sebelum aset `.fbx` / `MeshPart` final di-import ke Roblox Studio:
 
 ### 14 Mobil Elemen (9 Dasar + 5 Khusus)
 ![14 Watch Car Elemental Blockout Models](docs/previews/cars_14_preview.png)
