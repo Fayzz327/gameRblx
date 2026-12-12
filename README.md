@@ -10,7 +10,11 @@
 
 Acuan gaya visual final (*3D Mesh / Blender target*) terinspirasi **Watch Car** versi lebih tajam dan futuristik:
 
+### Sampel Mobil Elemen (`Ice`, `Fire`, `Wind`, `Void`)
 ![Watch Car Concept Art Sheet](docs/concepts/watch_car_concept_sheet.jpg)
+
+### 4 Slot Part Modular (`Armor`, `Engine`, `Tires`, `Core` — Rare → Epic → Legendary)
+![Watch Car Modular Parts Concept Art Sheet](docs/concepts/watch_car_parts_concept_sheet.jpg)
 
 ---
 
