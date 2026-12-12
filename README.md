@@ -10,14 +10,10 @@
 
 Acuan gaya visual final (*3D Mesh / Blender target*) terinspirasi **Watch Car** versi lebih tajam dan futuristik:
 
-### Mobil Elemen — Batch 1 (`Ice`, `Fire`, `Wind`, `Void`)
-![Watch Car Concept Art Sheet](docs/concepts/watch_car_concept_sheet.jpg)
+### Roster Lengkap 14 Mobil Elemen (9 Dasar + 5 Khusus)
+![All 14 Watch Car Roster](docs/concepts/watch_car_all_14_roster.jpg)
 
-### Mobil Elemen Dasar — Batch 2 (`Earth`, `Lightning`, `Water`, `Metal`, `Toxic`, `Nature`)
-![Watch Car Standard Elements Concept Art Sheet](docs/concepts/watch_car_standard_cars_sheet.jpg)
-
-### Mobil Elemen Khusus — Batch 3 (`Shadow`, `Light`, `Gravity`, `Chrono`)
-![Watch Car Special Elements Concept Art Sheet](docs/concepts/watch_car_special_cars_sheet.jpg)
+*(Versi close-up per batch: [Batch 1](docs/concepts/watch_car_concept_sheet.jpg) • [Batch 2 Standard](docs/concepts/watch_car_standard_cars_sheet.jpg) • [Batch 3 Special](docs/concepts/watch_car_special_cars_sheet.jpg))*
 
 ### 4 Slot Part Modular (`Armor`, `Engine`, `Tires`, `Core` — Rare → Epic → Legendary)
 ![Watch Car Modular Parts Concept Art Sheet](docs/concepts/watch_car_parts_concept_sheet.jpg)
