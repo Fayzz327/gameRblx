@@ -6,19 +6,32 @@
 
 ---
 
-## Model 3D Stage-1 & Aset Map Arena (Sculta V2 + PBR Studio)
+## Studio 3D Cloud — Google Colab **G4 GPU** (`Blender 4.5 LTS` + `Hunyuan3D-2` + `Forge UI`)
 
-Seluruh **13 mobil Stage-1 tahap awal** (termasuk **Metal B — Chrome Valkyrie**) dibangun ulang dengan geometri **Sculta (`0.4.7`) V2 multi-panel** — atap & pilar A/C terpisah, kaca kokpit terpisah, intake depan & samping berongga (CSG-carved), roda turbin *deep-dish* besar, dan sayap M-arch sculpted — tetap ramping untuk Stage-1 (bagian **Evolve / Ice** ditunda untuk tahap berikutnya). Seluruh file **`.glb` watertight (`WT=ok NM=0`)** siap langsung di-import ke Roblox Studio.
+[![Open In Colab (G4 GPU)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Fayzz327/gameRblx/blob/main/tools/colab/watchcar_3d_g4_gpu.ipynb)
 
-### 13 Mobil Watch Car Stage-1 Lengkap (`.sculta` → `.glb` + PBR Render)
-![All 13 Stage-1 Watch Cars via Sculta V2](docs/renders/sculta_cars_stage1_sheet.png)
+Untuk menghasilkan **model 3D `.glb` 13 mobil Stage-1 yang 100% presisi mengikuti gambar konsep** sekaligus merender **Map Stadium & mobil dengan Blender Cycles OptiX GPU (tanpa membebani laptop!)**, klik badge di atas lalu pilih **Runtime → Change runtime type → `G4 GPU`** *(NVIDIA RTX PRO 6000 Blackwell 96 GB VRAM — juga kompatibel dengan `L4` / `A100` / `T4`)*:
 
-> **Roster Tahap Awal (13 Mobil):** `Class 1 Starter` (Fire C, Water D, Wind A, Earth E) · `Class 2 Advanced` (Lightning A, **Metal B — Chrome Valkyrie**, Nature A, Toxic B) · `Class 3 Eclipse` (Shadow F, Light F) · `Class 4 Cosmic` (Gravity F, Chrono B, Void E). Bentuk **Evolve** (termasuk `Water → Ice`) akan dikerjakan pada tahap berikutnya.
+1. **Map 3D Grand Battle Stadium Arena — Native Blender 4.5 LTS (`tools/blender/build_arena_blender.py`):** Membangun stadion 3-tier, 4 *curved roof arch* + *floodlight*, *Holographic Jumbotron*, 3 *Master Podium*, 4 *Jump Ramp*, 4 *Boost Pad*, 4 *Crystal Power Orb*, *Gateway Arch*, *Bridge*, & *Giant Chronometer AFK Plaza* → export `.glb` modular + render **2K/4K OptiX GPU** dalam hitungan detik!
+2. **13 Mobil Stage-1 Presisi Gambar Konsep (`Hunyuan3D-2` → `Blender 4.5 LTS`):** Membaca 13 input bersih tanpa teks di `docs/concepts/selected_13_input/` → generate 3D mesh & tekstur PBR (`<= 9.500` tris lolos limit Roblox `MeshPart`) → *auto-finish* di Blender (*clearcoat automotive*, *weighted normals*, panjang `4.10m`, ban menapak `Y=0`) + render *Front-Left & Rear-Right* OptiX GPU!
+3. **Opsional `Forge UI` (`Stable Diffusion WebUI Forge`) + Auto PBR Converter (`tools/blender/make_pbr_maps.py`):** 1-klik luncurkan **WebUI Forge** (`gradio.live`) untuk **4x Upscale** gambar konsep sebelum masuk Hunyuan3D-2, generate **tekstur seamless (`Tiling` ON)** lalu otomatis jadi **PBR Pack (`Albedo + Normal + Roughness + Metalness`)** untuk Blender & Roblox `SurfaceAppearance`, serta eksplorasi tampak belakang / skin Legendary!
 
-### Map 3D: Watch Car PvP Battle Stadium Arena & AFK Watch Charging Zone
-![Watch Car Battle Stadium Arena & AFK Zone PBR](docs/renders/sculta_arena_pbr.png)
+---
 
-*(Layout Taktis + Isometric: [`sculta_arena_showcase.png`](docs/renders/sculta_arena_showcase.png) • 4-View Turnaround: [`sculta_arena_quad.png`](docs/renders/sculta_arena_quad.png) • SVG Blueprint: [`sculta_arena_blueprint.svg`](docs/renders/sculta_arena_blueprint.svg) • Turnaround Mobil Hero: [`06_metal_chrome_valkyrie_quad.png`](docs/renders/sculta_cars/06_metal_chrome_valkyrie_quad.png) · [`12_chrono_hourglass_hyper_quad.png`](docs/renders/sculta_cars/12_chrono_hourglass_hyper_quad.png))*
+## Model 3D Stage-1 & Map Grand Battle Stadium Arena (Blender + Sculta)
+
+### Map 3D: Watch Car Grand Battle Stadium Arena & AFK Watch Charging Plaza (Native Blender)
+![Watch Car Grand Battle Stadium Arena & AFK Plaza — Aerial Hero](docs/renders/sculta_arena_pbr.png)
+
+![Watch Car Battle Stadium Arena — Ground-Level Track POV](docs/renders/blender_arena_track_pov.png)
+
+*(Layout Taktis + Isometric: [`sculta_arena_showcase.png`](docs/renders/sculta_arena_showcase.png) • SVG Blueprint: [`sculta_arena_blueprint.svg`](docs/renders/sculta_arena_blueprint.svg) • Builder Blender: [`tools/blender/build_arena_blender.py`](tools/blender/build_arena_blender.py))*
+
+### 13 Mobil Watch Car Stage-1 (Base CAD Sculta + Ready for Colab G4 Hunyuan3D-2)
+![All 13 Stage-1 Watch Cars via Sculta](docs/renders/sculta_cars_stage1_sheet.png)
+
+> **Roster Tahap Awal (13 Mobil):** `Class 1 Starter` (Fire C, Water D, Wind A, Earth E) · `Class 2 Advanced` (Lightning A, **Metal B — Chrome Valkyrie V3**, Nature A, Toxic B) · `Class 3 Eclipse` (Shadow F, Light F) · `Class 4 Cosmic` (Gravity F, Chrono B, Void E). Bentuk **Evolve** (termasuk `Water → Ice`) ditunda untuk tahap berikutnya.
+> *(Close-up V3 Metal B: [`06_metal_chrome_valkyrie_studio.png`](docs/renders/sculta_cars/06_metal_chrome_valkyrie_studio.png) · 4-View CAD: [`06_metal_chrome_valkyrie_quad.png`](docs/renders/sculta_cars/06_metal_chrome_valkyrie_quad.png))*
 
 ---
 
@@ -91,13 +104,20 @@ gameRblx/
 │       ├── cars/                        # 13 mesh PBR .glb siap import Roblox Studio
 │       └── map/                         # Mesh PBR watch_car_arena.glb (Stadium + AFK Zone)
 ├── tools/
-│   └── sculta/                          # Generator Sculta V2 + Cycles PBR Studio Photographer (.glb -> PNG)
+│   ├── colab/
+│   │   └── watchcar_3d_g4_gpu.ipynb     # Notebook 1-klik Colab G4 GPU (Blender 4.5 + Hunyuan3D-2 + Forge UI)
+│   ├── blender/
+│   │   ├── build_arena_blender.py       # Builder Map 3D Grand Stadium Arena + AFK Watch Plaza (.glb + OptiX)
+│   │   ├── postprocess_car_blender.py   # Automotive clearcoat, normal polish & OptiX turnaround renderer
+│   │   └── make_pbr_maps.py             # Konverter tekstur seamless Forge UI -> Albedo/Normal/Roughness/Metalness
+│   └── sculta/                          # Generator Sculta CAD + Cycles PBR Studio Photographer (.glb -> PNG)
 ├── docs/
 │   ├── GAME_DESIGN.md                   # Blueprint lengkap mekanik, rumus balance, & arsitektur fitur
 │   ├── CONCEPT_ALTERNATIVES.md          # Katalog 6 alternatif konsep art per elemen
-│   ├── concepts/                        # Concept art sheet
+│   ├── concepts/
+│   │   └── selected_13_input/           # 13 gambar konsep bersih high-res (input siap Hunyuan3D-2 / Forge)
 │   ├── previews/                        # Render blockout 3D Luau
-│   └── renders/                         # Render 3D PBR Sculta (13 Stage-1 Cars + Arena PBR + Blueprint SVG)
+│   └── renders/                         # Render 3D Blender Grand Stadium Arena & 13 Mobil Stage-1
 ├── src/
 │   ├── shared/                          # ReplicatedStorage.Shared
 │   │   ├── Types.luau                   # Tipe data Luau (--!strict) + 4 ElementClass
