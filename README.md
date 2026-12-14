@@ -6,19 +6,19 @@
 
 ---
 
-## Model 3D Stage-1 & Aset Map Arena (Dibuat dengan Sculta)
+## Model 3D Stage-1 & Aset Map Arena (Sculta V2 + PBR Studio)
 
-Seluruh **12 mobil pilihan Stage-1** dibuat lebih ramping, bersih, dan terukur (menyisakan ruang upgrade visual yang kuat untuk **Evolve Tier 2–3** serta part **Epic / Legendary** di update berikutnya) menggunakan **Sculta (`0.4.7`)** — diekspor sebagai mesh multi-part PBR watertight **`.glb` siap import ke Roblox Studio**.
+Seluruh **13 mobil Stage-1 tahap awal** (termasuk **Metal B — Chrome Valkyrie**) dibangun ulang dengan geometri **Sculta (`0.4.7`) V2 multi-panel** — atap & pilar A/C terpisah, kaca kokpit terpisah, intake depan & samping berongga (CSG-carved), roda turbin *deep-dish* besar, dan sayap M-arch sculpted — tetap ramping untuk Stage-1 (bagian **Evolve / Ice** ditunda untuk tahap berikutnya). Seluruh file **`.glb` watertight (`WT=ok NM=0`)** siap langsung di-import ke Roblox Studio.
 
-### 12 Mobil Watch Car Stage-1 Pilihan (`.glb` + `.sculta`)
-![12 Stage-1 Watch Cars via Sculta](docs/renders/sculta_cars_stage1_sheet.png)
+### 13 Mobil Watch Car Stage-1 Lengkap (`.sculta` → `.glb` + PBR Render)
+![All 13 Stage-1 Watch Cars via Sculta V2](docs/renders/sculta_cars_stage1_sheet.png)
 
-> **Catatan Roster:** 12 model di atas mencakup seluruh pilihan final dari screenshot (`Class 1 Starter`: Fire C, Water D, Wind A, Earth E · `Class 2 Advanced`: Lightning A, Nature A, Toxic B · `Class 3 Eclipse`: Shadow F, Light F · `Class 4 Cosmic`: Gravity F, Chrono B, Void E). Elemen **Metal** (Class 2) dan **Ice** (bentuk Evolve dari Water) akan ditambahkan setelah varian final **Metal** dikonfirmasi.
+> **Roster Tahap Awal (13 Mobil):** `Class 1 Starter` (Fire C, Water D, Wind A, Earth E) · `Class 2 Advanced` (Lightning A, **Metal B — Chrome Valkyrie**, Nature A, Toxic B) · `Class 3 Eclipse` (Shadow F, Light F) · `Class 4 Cosmic` (Gravity F, Chrono B, Void E). Bentuk **Evolve** (termasuk `Water → Ice`) akan dikerjakan pada tahap berikutnya.
 
 ### Map 3D: Watch Car PvP Battle Stadium Arena & AFK Watch Charging Zone
-![Watch Car Battle Stadium Arena & AFK Zone via Sculta](docs/renders/sculta_arena_showcase.png)
+![Watch Car Battle Stadium Arena & AFK Zone PBR](docs/renders/sculta_arena_pbr.png)
 
-*(4-View Technical Turnaround: [`sculta_arena_quad.png`](docs/renders/sculta_arena_quad.png) • Technical SVG Blueprint: [`sculta_arena_blueprint.svg`](docs/renders/sculta_arena_blueprint.svg) • Turnaround Mobil Hero: [`01_fire_phoenix_aero_quad.png`](docs/renders/sculta_cars/01_fire_phoenix_aero_quad.png) · [`08_shadow_spectral_wraith_quad.png`](docs/renders/sculta_cars/08_shadow_spectral_wraith_quad.png))*
+*(Layout Taktis + Isometric: [`sculta_arena_showcase.png`](docs/renders/sculta_arena_showcase.png) • 4-View Turnaround: [`sculta_arena_quad.png`](docs/renders/sculta_arena_quad.png) • SVG Blueprint: [`sculta_arena_blueprint.svg`](docs/renders/sculta_arena_blueprint.svg) • Turnaround Mobil Hero: [`06_metal_chrome_valkyrie_quad.png`](docs/renders/sculta_cars/06_metal_chrome_valkyrie_quad.png) · [`12_chrono_hourglass_hyper_quad.png`](docs/renders/sculta_cars/12_chrono_hourglass_hyper_quad.png))*
 
 ---
 
@@ -56,10 +56,10 @@ Model blockout Luau sementara yang otomatis terpasang ke soket modular untuk keb
 - [x] **Phase 0.5: Aset Kasar (Blockout 3D) & Acuan Konsep Visual**
   - Katalog mobil & **20 Part Modular** (`Armor`, `Engine`, `Tires`, `Core` × 5 rarity) + procedural 3D blockout builder & **Asset Showroom**
   - Konsep visual resmi (`docs/concepts/`) & eksplorasi 6 alternatif/elemen ([`docs/CONCEPT_ALTERNATIVES.md`](docs/CONCEPT_ALTERNATIVES.md))
-- [x] **Phase 0.75: Model 3D Stage-1 & Aset Map Arena (Sculta `.glb` + Playable Luau Map)**
-  - 12 model 3D mobil pilihan Stage-1 sederhana & sleek (`assets/sculta/cars/*.sculta` → `assets/3d/cars/*.glb`, watertight strict manifold `WT=ok NM=0`) + render studio `docs/renders/sculta_cars_stage1_sheet.png`
-  - Map 3D **Watch Car PvP Battle Stadium Arena** (Oktagon, 3 Master Podium, 4 Boost Pad, 4 Power Orb, 4 Jump Ramp, Gateway Arch, Bridge & **AFK Watch Charging Zone**) (`assets/3d/map/watch_car_arena.glb` + playable `src/shared/Assets/ArenaMapBuilder.luau`)
-  - Sinkronisasi `CarCatalog.luau` & `Types.luau` ke sistem 4 Kelas (`Starter`, `Advanced`, `Eclipse`, `Cosmic`, `Evolve: Water → Ice`)
+- [x] **Phase 0.75: Model 3D Stage-1 Lengkap (13 Mobil) & Map Arena (Sculta V2 `.glb` + Playable Luau Map)**
+  - **13 model 3D mobil Stage-1** multi-panel tajam termasuk **Metal B — Chrome Valkyrie** (`assets/sculta/cars/*.sculta` → `assets/3d/cars/*.glb`, strict manifold `WT=ok NM=0`) + render PBR studio `docs/renders/sculta_cars_stage1_sheet.png`
+  - Map 3D **Watch Car PvP Battle Stadium Arena** (Oktagon, 3 Master Podium, 4 Boost Pad, 4 Power Orb, 4 Jump Ramp, Gateway Arch, Bridge & **AFK Watch Charging Zone**) (`assets/3d/map/watch_car_arena.glb` + render PBR `docs/renders/sculta_arena_pbr.png` + playable `src/shared/Assets/ArenaMapBuilder.luau`)
+  - Sinkronisasi `CarCatalog.luau` & `Types.luau` untuk seluruh 13 mobil Stage-1 (4 Kelas)
 - [ ] **Phase 1: Core RC Physics, FPP/TPP, Shift-Lock, `ElementRegistry` & Watch HUD**
   - Kendali mobil RC + penalti kerusakan 4 bagian (`Armor`, `Engine`, `Core`, `Tires`)
   - Kamera FPP/TPP (`V`) + Shift-Lock target (`Shift`)
@@ -85,33 +85,33 @@ gameRblx/
 ├── default.project.json                 # Mapping Rojo ke ReplicatedStorage, ServerScriptService, StarterPlayerScripts
 ├── assets/
 │   ├── sculta/
-│   │   ├── cars/                        # 12 resep parametrik 3D Sculta (.sculta) Stage-1
+│   │   ├── cars/                        # 13 resep parametrik 3D Sculta V2 (.sculta) Stage-1 (termasuk Metal B)
 │   │   └── map/                         # Resep Sculta Battle Stadium Arena & AFK Watch Zone
 │   └── 3d/
-│       ├── cars/                        # 12 mesh PBR .glb siap import Roblox Studio (~200 KB/mobil)
+│       ├── cars/                        # 13 mesh PBR .glb siap import Roblox Studio
 │       └── map/                         # Mesh PBR watch_car_arena.glb (Stadium + AFK Zone)
 ├── tools/
-│   └── sculta/                          # Script generator otomatis .sculta -> .glb + studio PNG renders
+│   └── sculta/                          # Generator Sculta V2 + Cycles PBR Studio Photographer (.glb -> PNG)
 ├── docs/
 │   ├── GAME_DESIGN.md                   # Blueprint lengkap mekanik, rumus balance, & arsitektur fitur
 │   ├── CONCEPT_ALTERNATIVES.md          # Katalog 6 alternatif konsep art per elemen
 │   ├── concepts/                        # Concept art sheet
 │   ├── previews/                        # Render blockout 3D Luau
-│   └── renders/                         # Render 3D Sculta (12 Stage-1 Cars + Arena Showcase + Blueprint SVG)
+│   └── renders/                         # Render 3D PBR Sculta (13 Stage-1 Cars + Arena PBR + Blueprint SVG)
 ├── src/
 │   ├── shared/                          # ReplicatedStorage.Shared
 │   │   ├── Types.luau                   # Tipe data Luau (--!strict) + 4 ElementClass
 │   │   ├── Config.luau                  # Konfigurasi match, rarity, Map & Showroom origin
 │   │   ├── Remotes.luau                 # Helper inisialisasi & akses RemoteEvent
 │   │   ├── Catalogs/
-│   │   │   ├── CarCatalog.luau          # Katalog 14 mobil (12 Stage-1 terpilih + Metal + Evolve Ice)
+│   │   │   ├── CarCatalog.luau          # Katalog 13 mobil Stage-1 terpilih (termasuk Metal B Chrome Valkyrie)
 │   │   │   └── PartCatalog.luau         # Katalog 20 part modular (4 slot × 5 rarity)
 │   │   └── Assets/
 │   │       ├── BlockoutPrimitives.luau  # Helper Part/Wedge/Socket/WeldConstraint/BillboardGui
 │   │       ├── ArenaMapBuilder.luau     # Generator playable Battle Stadium Arena & AFK Watch Zone di Workspace
 │   │       ├── PartBlockoutBuilder.luau # Builder model 3D kasar untuk 20 part modular
 │   │       ├── CarBlockoutBuilder.luau  # Builder chasis mobil elemen + assembler 4 part
-│   │       └── AssetShowroomBuilder.luau# Generator showroom inspeksi 14 mobil & 20 part di Workspace
+│   │       └── AssetShowroomBuilder.luau# Generator showroom inspeksi mobil & 20 part di Workspace
 │   ├── server/                          # ServerScriptService.Server
 │   │   ├── init.server.luau             # Bootstrap server + spawn GameMap & AssetShowroom otomatis
 │   │   └── Services/
@@ -136,7 +136,7 @@ gameRblx/
 ### 1. Import Model 3D Sculta (`.glb`) ke Roblox Studio
 1. Buka proyek di **Roblox Studio** → klik menu **File → Import 3D** (atau tombol **Import 3D** di tab *Home / Avatar*).
 2. Pilih file `.glb` dari:
-   - **Mobil Stage-1:** `assets/3d/cars/01_fire_phoenix_aero.glb` s.d. `12_void_tesseract_warp.glb`
+   - **13 Mobil Stage-1:** `assets/3d/cars/01_fire_phoenix_aero.glb` s.d. `13_void_tesseract_warp.glb`
    - **Map Stadium & AFK Zone:** `assets/3d/map/watch_car_arena.glb`
 3. Centang **Import as Model** agar setiap sub-komponen (`body`, `canopy`, `spoiler`, `lights`, `tires`, `rims`, `wheel_glow` atau zona arena) tetap terpisah sebagai `MeshPart` berpencahayaan PBR (siap dipasang `Neon` material atau animasi roda!).
 
