@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Assets = Shared:WaitForChild("Assets")
+local ArenaMapBuilder = require(Assets:WaitForChild("ArenaMapBuilder"))
 local AssetShowroomBuilder = require(Assets:WaitForChild("AssetShowroomBuilder"))
 local Config = require(Shared:WaitForChild("Config"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -22,6 +23,10 @@ VehicleService.Init()
 CombatService.Init(VehicleService)
 WatchService.Init(VehicleService, CombatService)
 MatchService.Init()
+
+if Config.Map.EnabledOnStartup then
+	ArenaMapBuilder.BuildMap(Config.Map.Origin)
+end
 
 if Config.Showroom.EnabledOnStartup then
 	AssetShowroomBuilder.BuildShowroom(Config.Showroom.Origin)

@@ -8,6 +8,8 @@ export type Rarity = "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary"
 
 export type ElementTier = "Standard" | "Special"
 
+export type ElementClass = "Starter" | "Advanced" | "Eclipse" | "Cosmic" | "Evolve"
+
 export type ElementId =
 	"Ice"
 	| "Fire"
@@ -46,6 +48,7 @@ export type CarBlueprint = {
 	Id: string,
 	DisplayName: string,
 	Element: ElementId,
+	ElementClass: ElementClass,
 	Tier: ElementTier,
 	BodyStyle: CarBodyStyle,
 	DodgeName: string,
@@ -54,6 +57,8 @@ export type CarBlueprint = {
 	AccentColor: Color3,
 	ChassisSize: Vector3,
 	Description: string,
+	ModelAssetFile: string?,
+	EvolvesFrom: ElementId?,
 }
 
 export type PartBlueprint = {

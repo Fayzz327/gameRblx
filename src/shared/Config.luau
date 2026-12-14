@@ -43,15 +43,19 @@ local Config = {
 		Legendary = Color3.fromRGB(245, 158, 11),
 	}),
 	DefaultLoadout = table.freeze({
-		CarId = "IceCar",
+		CarId = "FireCar",
 		Armor = "SteelBumper",
 		Engine = "InlineTwin",
 		Tires = "StreetGrip",
 		Core = "StandardCell",
 	}),
+	Map = table.freeze({
+		EnabledOnStartup = true,
+		Origin = Vector3.new(0, 0, 0),
+	}),
 	Showroom = table.freeze({
 		EnabledOnStartup = true,
-		Origin = Vector3.new(0, 0.5, -75),
+		Origin = Vector3.new(210, 0.5, -40),
 	}),
 }
 
