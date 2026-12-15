@@ -32,7 +32,7 @@ def enhance_car_materials(faceted=False):
                     poly.use_smooth = use_smooth
             if hasattr(mesh, "use_auto_smooth"):
                 mesh.use_auto_smooth = use_smooth
-                mesh.auto_smooth_angle = math.radians(38.0)
+                mesh.auto_smooth_angle = math.radians(58.0)
 
     for mat in bpy.data.materials:
         if not mat.use_nodes or not mat.node_tree:

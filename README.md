@@ -27,11 +27,14 @@ Untuk menghasilkan **model 3D `.glb` 13 mobil Stage-1 yang 100% presisi mengikut
 
 *(Layout Taktis + Isometric: [`sculta_arena_showcase.png`](docs/renders/sculta_arena_showcase.png) • SVG Blueprint: [`sculta_arena_blueprint.svg`](docs/renders/sculta_arena_blueprint.svg) • Builder Blender: [`tools/blender/build_arena_blender.py`](tools/blender/build_arena_blender.py))*
 
-### 13 Mobil Watch Car Stage-1 (Base CAD Sculta + Ready for Colab G4 Hunyuan3D-2)
-![All 13 Stage-1 Watch Cars via Sculta](docs/renders/sculta_cars_stage1_sheet.png)
+### 13 Mobil Watch Car Stage-1 (Sculta V4 Class-A CAD — Sesuai Gambar Konsep)
+![All 13 Stage-1 Watch Cars via Sculta V4](docs/renders/sculta_cars_stage1_sheet.png)
 
-> **Roster Tahap Awal (13 Mobil):** `Class 1 Starter` (Fire C, Water D, Wind A, Earth E) · `Class 2 Advanced` (Lightning A, **Metal B — Chrome Valkyrie V3**, Nature A, Toxic B) · `Class 3 Eclipse` (Shadow F, Light F) · `Class 4 Cosmic` (Gravity F, Chrono B, Void E). Bentuk **Evolve** (termasuk `Water → Ice`) ditunda untuk tahap berikutnya.
-> *(Close-up V3 Metal B: [`06_metal_chrome_valkyrie_studio.png`](docs/renders/sculta_cars/06_metal_chrome_valkyrie_studio.png) · 4-View CAD: [`06_metal_chrome_valkyrie_quad.png`](docs/renders/sculta_cars/06_metal_chrome_valkyrie_quad.png))*
+#### Perbandingan Side-by-Side: Konsep 2D vs Model 3D Sculta V4
+![Concept Art vs Sculta V4 3D Comparison](docs/renders/sculta_v4_vs_concept.png)
+
+> **Roster Tahap Awal (13 Mobil):** `Class 1 Starter` (Fire C, Water D, Wind A, Earth E) · `Class 2 Advanced` (Lightning A, **Metal B — Chrome Valkyrie**, Nature A, Toxic B) · `Class 3 Eclipse` (Shadow F, Light F) · `Class 4 Cosmic` (Gravity F, Chrono B, Void E). Seluruhnya sudah di-upgrade ke **Sculta V4** (4 arketipe bodi Catmull-Rom & faceted, panel/lampu/pilar NURBS *surface-projected* tanpa celah, 6 desain pelek *deep-dish*, `WT=ok NM=0 B=0`, ban menapak presisi di `Z = 0.000`). Bentuk **Evolve** (termasuk `Water → Ice`) ditunda untuk tahap berikutnya.
+> *(Close-up Hero: [Metal B Studio](docs/renders/sculta_cars/06_metal_chrome_valkyrie_studio.png) · [Metal B 4-View](docs/renders/sculta_cars/06_metal_chrome_valkyrie_quad.png) · [Fire C Studio](docs/renders/sculta_cars/01_fire_phoenix_aero_studio.png) · [Chrono B Studio](docs/renders/sculta_cars/12_chrono_hourglass_hyper_studio.png) · [Void E Studio](docs/renders/sculta_cars/13_void_tesseract_warp_studio.png))*
 
 ### Aset 2D GUI Roblox — Watch Car Tactical UI Kit (Generated via ForgeGUI MCP)
 ![Watch Car Roblox GUI Kit via ForgeGUI](docs/renders/forgegui_roblox_assets_sheet.png)
@@ -74,9 +77,10 @@ Model blockout Luau sementara yang otomatis terpasang ke soket modular untuk keb
 - [x] **Phase 0.5: Aset Kasar (Blockout 3D) & Acuan Konsep Visual**
   - Katalog mobil & **20 Part Modular** (`Armor`, `Engine`, `Tires`, `Core` × 5 rarity) + procedural 3D blockout builder & **Asset Showroom**
   - Konsep visual resmi (`docs/concepts/`) & eksplorasi 6 alternatif/elemen ([`docs/CONCEPT_ALTERNATIVES.md`](docs/CONCEPT_ALTERNATIVES.md))
-- [x] **Phase 0.75: Model 3D Stage-1 Lengkap (13 Mobil) & Map Arena (Sculta V2 `.glb` + Playable Luau Map)**
-  - **13 model 3D mobil Stage-1** multi-panel tajam termasuk **Metal B — Chrome Valkyrie** (`assets/sculta/cars/*.sculta` → `assets/3d/cars/*.glb`, strict manifold `WT=ok NM=0`) + render PBR studio `docs/renders/sculta_cars_stage1_sheet.png`
+- [x] **Phase 0.75: Model 3D Stage-1 Lengkap (13 Mobil Sculta V4), Map Arena (Blender) & UI Kit (ForgeGUI)**
+  - **13 model 3D mobil Stage-1** di-upgrade ke **Sculta V4 Class-A CAD** (`tools/sculta/build_all_stage1_cars_v4.py` → `assets/sculta/cars/*.sculta` → `assets/3d/cars/*.glb`, strict manifold `WT=ok NM=0 B=0`, 116–159 part modular/mobil) + render PBR studio `docs/renders/sculta_cars_stage1_sheet.png` & perbandingan `docs/renders/sculta_v4_vs_concept.png`
   - Map 3D **Watch Car PvP Battle Stadium Arena** (Oktagon, 3 Master Podium, 4 Boost Pad, 4 Power Orb, 4 Jump Ramp, Gateway Arch, Bridge & **AFK Watch Charging Zone**) (`assets/3d/map/watch_car_arena.glb` + render PBR `docs/renders/sculta_arena_pbr.png` + playable `src/shared/Assets/ArenaMapBuilder.luau`)
+  - 5 aset **2D GUI Roblox** RGBA transparan via ForgeGUI MCP (`assets/gui/*.png`, terdaftar di `src/shared/Catalogs/UiAssetCatalog.luau`)
   - Sinkronisasi `CarCatalog.luau` & `Types.luau` untuk seluruh 13 mobil Stage-1 (4 Kelas)
 - [ ] **Phase 1: Core RC Physics, FPP/TPP, Shift-Lock, `ElementRegistry` & Watch HUD**
   - Kendali mobil RC + penalti kerusakan 4 bagian (`Armor`, `Engine`, `Core`, `Tires`)
@@ -105,10 +109,10 @@ gameRblx/
 │   ├── gui/                             # 5 aset 2D GUI Roblox RGBA transparan (hasil ForgeGUI MCP)
 │   ├── forgegui/                        # Durable ledger job & upload ForgeGUI MCP
 │   ├── sculta/
-│   │   ├── cars/                        # 13 resep parametrik 3D Sculta (.sculta) Stage-1 (termasuk Metal B V3)
+│   │   ├── cars/                        # 13 resep parametrik 3D Sculta V4 (.sculta) Stage-1
 │   │   └── map/                         # Resep Sculta Battle Stadium Arena & AFK Watch Zone
 │   └── 3d/
-│       ├── cars/                        # 13 mesh PBR .glb siap import Roblox Studio
+│       ├── cars/                        # 13 mesh PBR .glb Sculta V4 siap import Roblox Studio
 │       └── map/                         # Mesh PBR watch_car_arena.glb (Native Blender Grand Stadium + AFK Plaza)
 ├── tools/
 │   ├── forgegui/                        # Klien Streamable-HTTP ForgeGUI MCP + batch generator & alpha cleaner
@@ -118,14 +122,18 @@ gameRblx/
 │   │   ├── build_arena_blender.py       # Builder Map 3D Grand Stadium Arena + AFK Watch Plaza (.glb + OptiX)
 │   │   ├── postprocess_car_blender.py   # Automotive clearcoat, normal polish & OptiX turnaround renderer
 │   │   └── make_pbr_maps.py             # Konverter tekstur seamless -> Albedo/Normal/Roughness/Metalness
-│   └── sculta/                          # Generator Sculta CAD + Cycles PBR Studio Photographer (.glb -> PNG)
+│   └── sculta/
+│       ├── build_all_stage1_cars_v4.py  # Generator Sculta V4 Class-A CAD untuk semua 13 mobil Stage-1
+│       ├── render_glb_studio.py         # Cycles PBR Studio Photographer (.glb -> PNG)
+│       ├── make_v4_showcase_sheets.py   # Composer sheet 13 mobil V4 & perbandingan Concept vs 3D
+│       └── build_arena_map.py           # Generator Sculta arena awal
 ├── docs/
 │   ├── GAME_DESIGN.md                   # Blueprint lengkap mekanik, rumus balance, & arsitektur fitur
 │   ├── CONCEPT_ALTERNATIVES.md          # Katalog 6 alternatif konsep art per elemen
 │   ├── concepts/
-│   │   └── selected_13_input/           # 13 gambar konsep bersih high-res (input siap Image-to-3D)
+│   │   └── selected_13_input/           # 13 gambar konsep bersih high-res (acuan V4 & Image-to-3D)
 │   ├── previews/                        # Render blockout 3D Luau
-│   └── renders/                         # Render 3D Arena Blender, 13 Mobil Stage-1, & ForgeGUI UI Kit Sheet
+│   └── renders/                         # Render Arena Blender, 13 Mobil V4, Concept vs 3D, & ForgeGUI UI Kit
 ├── src/
 │   ├── shared/                          # ReplicatedStorage.Shared
 │   │   ├── Types.luau                   # Tipe data Luau (--!strict) + 4 ElementClass
@@ -167,7 +175,7 @@ gameRblx/
 2. Pilih file `.glb` dari:
    - **13 Mobil Stage-1:** `assets/3d/cars/01_fire_phoenix_aero.glb` s.d. `13_void_tesseract_warp.glb`
    - **Map Stadium & AFK Zone:** `assets/3d/map/watch_car_arena.glb`
-3. Centang **Import as Model** agar setiap sub-komponen (`body`, `canopy`, `spoiler`, `lights`, `tires`, `rims`, `wheel_glow` atau zona arena) tetap terpisah sebagai `MeshPart` berpencahayaan PBR (siap dipasang `Neon` material atau animasi roda!).
+3. Centang **Import as Model** agar setiap sub-komponen (`body_hull`, `body_roof_cap`, `canopy_glass`, `wing_*`, `hl_*`, `wheel_*_tire`, `wheel_*_rim_barrel`, `wheel_*_caliper`, `lip_glow_*` atau zona arena) tetap terpisah sebagai `MeshPart` berpencahayaan PBR (siap dipasang material `Neon` atau animasi putaran roda!).
 
 ### 2. Playtest Map & Showroom via Rojo
 1. Jalankan sinkronisasi Rojo dari root proyek:
