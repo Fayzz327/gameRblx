@@ -33,6 +33,11 @@ Untuk menghasilkan **model 3D `.glb` 13 mobil Stage-1 yang 100% presisi mengikut
 > **Roster Tahap Awal (13 Mobil):** `Class 1 Starter` (Fire C, Water D, Wind A, Earth E) · `Class 2 Advanced` (Lightning A, **Metal B — Chrome Valkyrie V3**, Nature A, Toxic B) · `Class 3 Eclipse` (Shadow F, Light F) · `Class 4 Cosmic` (Gravity F, Chrono B, Void E). Bentuk **Evolve** (termasuk `Water → Ice`) ditunda untuk tahap berikutnya.
 > *(Close-up V3 Metal B: [`06_metal_chrome_valkyrie_studio.png`](docs/renders/sculta_cars/06_metal_chrome_valkyrie_studio.png) · 4-View CAD: [`06_metal_chrome_valkyrie_quad.png`](docs/renders/sculta_cars/06_metal_chrome_valkyrie_quad.png))*
 
+### Aset 2D GUI Roblox — Watch Car Tactical UI Kit (Generated via ForgeGUI MCP)
+![Watch Car Roblox GUI Kit via ForgeGUI](docs/renders/forgegui_roblox_assets_sheet.png)
+
+> Seluruh 5 aset GUI inti (*Watch HUD Frame* pojok kiri atas, *Skill/Ultimate Slot Frame*, *Garage & Gacha Modal Panel*, *Primary Cyan Button*, & *Gold Watch-Crown Lucky Spin Button*) telah di-generate langsung lewat **ForgeGUI Production MCP** (`assets/gui/*.png`, RGBA transparan bersih tanpa *green halo*) dan terdaftar di [`src/shared/Catalogs/UiAssetCatalog.luau`](src/shared/Catalogs/UiAssetCatalog.luau).
+
 ---
 
 ## Konsep Visual (Approved Art Direction)
@@ -97,27 +102,30 @@ Model blockout Luau sementara yang otomatis terpasang ke soket modular untuk keb
 gameRblx/
 ├── default.project.json                 # Mapping Rojo ke ReplicatedStorage, ServerScriptService, StarterPlayerScripts
 ├── assets/
+│   ├── gui/                             # 5 aset 2D GUI Roblox RGBA transparan (hasil ForgeGUI MCP)
+│   ├── forgegui/                        # Durable ledger job & upload ForgeGUI MCP
 │   ├── sculta/
-│   │   ├── cars/                        # 13 resep parametrik 3D Sculta V2 (.sculta) Stage-1 (termasuk Metal B)
+│   │   ├── cars/                        # 13 resep parametrik 3D Sculta (.sculta) Stage-1 (termasuk Metal B V3)
 │   │   └── map/                         # Resep Sculta Battle Stadium Arena & AFK Watch Zone
 │   └── 3d/
 │       ├── cars/                        # 13 mesh PBR .glb siap import Roblox Studio
-│       └── map/                         # Mesh PBR watch_car_arena.glb (Stadium + AFK Zone)
+│       └── map/                         # Mesh PBR watch_car_arena.glb (Native Blender Grand Stadium + AFK Plaza)
 ├── tools/
+│   ├── forgegui/                        # Klien Streamable-HTTP ForgeGUI MCP + batch generator & alpha cleaner
 │   ├── colab/
 │   │   └── watchcar_3d_g4_gpu.ipynb     # Notebook 1-klik Colab G4 GPU (Blender 4.5 + Hunyuan3D-2 + Forge UI)
 │   ├── blender/
 │   │   ├── build_arena_blender.py       # Builder Map 3D Grand Stadium Arena + AFK Watch Plaza (.glb + OptiX)
 │   │   ├── postprocess_car_blender.py   # Automotive clearcoat, normal polish & OptiX turnaround renderer
-│   │   └── make_pbr_maps.py             # Konverter tekstur seamless Forge UI -> Albedo/Normal/Roughness/Metalness
+│   │   └── make_pbr_maps.py             # Konverter tekstur seamless -> Albedo/Normal/Roughness/Metalness
 │   └── sculta/                          # Generator Sculta CAD + Cycles PBR Studio Photographer (.glb -> PNG)
 ├── docs/
 │   ├── GAME_DESIGN.md                   # Blueprint lengkap mekanik, rumus balance, & arsitektur fitur
 │   ├── CONCEPT_ALTERNATIVES.md          # Katalog 6 alternatif konsep art per elemen
 │   ├── concepts/
-│   │   └── selected_13_input/           # 13 gambar konsep bersih high-res (input siap Hunyuan3D-2 / Forge)
+│   │   └── selected_13_input/           # 13 gambar konsep bersih high-res (input siap Image-to-3D)
 │   ├── previews/                        # Render blockout 3D Luau
-│   └── renders/                         # Render 3D Blender Grand Stadium Arena & 13 Mobil Stage-1
+│   └── renders/                         # Render 3D Arena Blender, 13 Mobil Stage-1, & ForgeGUI UI Kit Sheet
 ├── src/
 │   ├── shared/                          # ReplicatedStorage.Shared
 │   │   ├── Types.luau                   # Tipe data Luau (--!strict) + 4 ElementClass
@@ -125,7 +133,8 @@ gameRblx/
 │   │   ├── Remotes.luau                 # Helper inisialisasi & akses RemoteEvent
 │   │   ├── Catalogs/
 │   │   │   ├── CarCatalog.luau          # Katalog 13 mobil Stage-1 terpilih (termasuk Metal B Chrome Valkyrie)
-│   │   │   └── PartCatalog.luau         # Katalog 20 part modular (4 slot × 5 rarity)
+│   │   │   ├── PartCatalog.luau         # Katalog 20 part modular (4 slot × 5 rarity)
+│   │   │   └── UiAssetCatalog.luau      # Katalog aset GUI Roblox hasil ForgeGUI MCP (HUD, Slot, Panel, Button)
 │   │   └── Assets/
 │   │       ├── BlockoutPrimitives.luau  # Helper Part/Wedge/Socket/WeldConstraint/BillboardGui
 │   │       ├── ArenaMapBuilder.luau     # Generator playable Battle Stadium Arena & AFK Watch Zone di Workspace

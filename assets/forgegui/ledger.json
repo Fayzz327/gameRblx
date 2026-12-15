@@ -1,0 +1,414 @@
+{
+  "uploads": {
+    "06_metal_chrome_valkyrie": {
+      "path": "docs/concepts/selected_13_input/06_metal_chrome_valkyrie.png",
+      "asset_id": "fcf31242-8bf3-45e4-ad5f-1aaafb9ad897",
+      "width": 442,
+      "height": 279
+    }
+  },
+  "jobs": {
+    "gamerblx-car-06-metal-v1": {
+      "tool": "generation_model_3d",
+      "request_id": "gamerblx-car-06-metal-v1",
+      "arguments": {
+        "request_id": "gamerblx-car-06-metal-v1",
+        "prompt": "Single isolated futuristic stylized battle supercar (Watch Car style, Metal Chrome Valkyrie) matching the reference image faithfully. Standalone vehicle only, zero floor, zero ground plane, zero pedestal, zero text, zero background lines. Sleek aggressive low-slung brushed-chrome and polished silver metallic bodywork with sharp sculpted twin hood vents, glowing ice-blue LED headlights and glowing cyan-trimmed twin angular front air-intake splitter ducts, dark tinted wrap-around cockpit canopy with metallic A/C pillars and compact roof air scoop, deep carved side boomerang air intakes, prominent twin-wing split metallic rear spoiler with angled sharp endplates, and four large low-profile black racing tires with glossy silver 5-spoke sports alloy rims. Clean symmetrical game-ready hard-surface Roblox PBR vehicle model.",
+        "quality": "high",
+        "game_style": "roblox",
+        "reference_asset_ids": [
+          "fcf31242-8bf3-45e4-ad5f-1aaafb9ad897"
+        ],
+        "delivery": {
+          "mode": "direct"
+        }
+      },
+      "status": "paid_generation_required",
+      "submitted_at": "2026-12-15T03:46:29Z",
+      "submit_response": {
+        "error": "Generation locked. Upgrade your plan to use this tool.",
+        "code": "paid_generation_required",
+        "kind": "model_3d",
+        "upgrade_url": "https://forgegui.com/plans"
+      },
+      "is_error": true
+    },
+    "gamerblx-gui-watch-hud-v1": {
+      "tool": "generation_gui",
+      "request_id": "gamerblx-gui-watch-hud-v1",
+      "arguments": {
+        "request_id": "gamerblx-gui-watch-hud-v1",
+        "type": "gui_frame",
+        "count": 1,
+        "prompt": "Clean futuristic circular tactical smartwatch HUD frame for a Roblox sci-fi battle car game (Watch Car inspired). Sleek dark gunmetal titanium round watch bezel with subtle brushed metallic rim, crisp glowing cyan and gold segmented outer ring notches, small machined crown knob on the right rim, and an empty dark translucent inner dial center ready for HP/Ultimate gauge overlay. Minimalist modern game UI asset, sharp vector-clean silhouette, centered with transparent background, no text, no numbers, no watermark."
+      },
+      "status": "succeeded",
+      "submitted_at": "2026-12-15T03:46:55Z",
+      "submit_response": {
+        "job_id": "0dbc06cc-f0ba-492d-8d32-49d18d0d6964",
+        "request_id": "gamerblx-gui-watch-hud-v1",
+        "tool": "generation_gui",
+        "status": "queued",
+        "attempt_count": 1,
+        "result": null,
+        "error": null,
+        "retryable": false,
+        "created_at": "2026-12-15T03:46:56.421227+00:00",
+        "updated_at": "2026-12-15T03:46:56.421227+00:00"
+      },
+      "is_error": false,
+      "job_id": "0dbc06cc-f0ba-492d-8d32-49d18d0d6964",
+      "last_poll": {
+        "job_id": "0dbc06cc-f0ba-492d-8d32-49d18d0d6964",
+        "request_id": "gamerblx-gui-watch-hud-v1",
+        "tool": "generation_gui",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "execution_attempt": 1,
+        "result": {
+          "assets": [
+            {
+              "x": 20,
+              "y": 20,
+              "id": "asset_1797306431237_0_e6co4q4ul96",
+              "label": "Clean futuristic circular 1",
+              "scale": 1,
+              "image_url": "https://azyjlkhpdgafuobyxoax.supabase.co/storage/v1/object/public/asset-images/1040c184-1f21-425c-ac88-ce820160237a/mcp/0dbc06cc-f0ba-492d-8d32-49d18d0d6964/u1-e1-0.png",
+              "artifact_ref": "mcp-artifact:0dbc06cc-f0ba-492d-8d32-49d18d0d6964:0"
+            }
+          ],
+          "billing": {
+            "commitDeferred": true,
+            "freeThumbnailUsed": false
+          },
+          "artifacts": [
+            {
+              "artifact_ref": "mcp-artifact:0dbc06cc-f0ba-492d-8d32-49d18d0d6964:0",
+              "kind": "image",
+              "index": 0,
+              "url": "https://azyjlkhpdgafuobyxoax.supabase.co/storage/v1/object/public/asset-images/1040c184-1f21-425c-ac88-ce820160237a/mcp/0dbc06cc-f0ba-492d-8d32-49d18d0d6964/u1-e1-0.png"
+            }
+          ]
+        },
+        "error": null,
+        "retryable": false,
+        "created_at": "2026-12-15T03:46:56.421227+00:00",
+        "updated_at": "2026-12-15T03:47:11.748821+00:00"
+      }
+    },
+    "gamerblx-gui-skill-slot-v1": {
+      "tool": "generation_gui",
+      "request_id": "gamerblx-gui-skill-slot-v1",
+      "arguments": {
+        "type": "gui_frame",
+        "count": 1,
+        "reference_asset_ids": [
+          "mcp-artifact:0dbc06cc-f0ba-492d-8d32-49d18d0d6964:0"
+        ],
+        "prompt": "Matching futuristic chamfered octagonal skill slot frame for a Roblox Watch Car battle HUD. Dark brushed gunmetal titanium outer bezel matching the reference watch frame style, glowing cyan inner rim accents, subtle gold corner brackets, empty dark translucent interior center for placing a skill icon. Crisp game UI asset, centered on pure transparent background, no text, no numbers, no icon inside.",
+        "request_id": "gamerblx-gui-skill-slot-v1"
+      },
+      "status": "succeeded",
+      "submitted_at": "2026-12-15T03:49:31Z",
+      "submit_response": {
+        "job_id": "aa755cd2-d27f-4dd2-8767-17be675bea98",
+        "request_id": "gamerblx-gui-skill-slot-v1",
+        "tool": "generation_gui",
+        "status": "queued",
+        "attempt_count": 1,
+        "result": null,
+        "error": null,
+        "retryable": false,
+        "created_at": "2026-12-15T03:49:31.751782+00:00",
+        "updated_at": "2026-12-15T03:49:31.751782+00:00"
+      },
+      "is_error": false,
+      "job_id": "aa755cd2-d27f-4dd2-8767-17be675bea98",
+      "last_poll": {
+        "job_id": "aa755cd2-d27f-4dd2-8767-17be675bea98",
+        "request_id": "gamerblx-gui-skill-slot-v1",
+        "tool": "generation_gui",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "execution_attempt": 1,
+        "result": {
+          "assets": [
+            {
+              "x": 20,
+              "y": 20,
+              "id": "asset_1797306586158_0_vrxmze3i16f",
+              "label": "Matching futuristic chamfered 1",
+              "scale": 1,
+              "image_url": "https://azyjlkhpdgafuobyxoax.supabase.co/storage/v1/object/public/asset-images/1040c184-1f21-425c-ac88-ce820160237a/mcp/aa755cd2-d27f-4dd2-8767-17be675bea98/u1-e1-0.png",
+              "artifact_ref": "mcp-artifact:aa755cd2-d27f-4dd2-8767-17be675bea98:0"
+            }
+          ],
+          "billing": {
+            "commitDeferred": true,
+            "freeThumbnailUsed": false
+          },
+          "artifacts": [
+            {
+              "artifact_ref": "mcp-artifact:aa755cd2-d27f-4dd2-8767-17be675bea98:0",
+              "kind": "image",
+              "index": 0,
+              "url": "https://azyjlkhpdgafuobyxoax.supabase.co/storage/v1/object/public/asset-images/1040c184-1f21-425c-ac88-ce820160237a/mcp/aa755cd2-d27f-4dd2-8767-17be675bea98/u1-e1-0.png"
+            }
+          ]
+        },
+        "error": null,
+        "retryable": false,
+        "created_at": "2026-12-15T03:49:31.751782+00:00",
+        "updated_at": "2026-12-15T03:49:46.776229+00:00"
+      },
+      "local_path": "assets/gui/skill_slot_frame.png",
+      "image_size": [
+        1048,
+        1048
+      ]
+    },
+    "gamerblx-gui-gacha-panel-v1": {
+      "tool": "generation_gui",
+      "request_id": "gamerblx-gui-gacha-panel-v1",
+      "arguments": {
+        "type": "gui_panel",
+        "count": 1,
+        "reference_asset_ids": [
+          "mcp-artifact:0dbc06cc-f0ba-492d-8d32-49d18d0d6964:0"
+        ],
+        "prompt": "Sleek wide futuristic sci-fi modal window panel for a Roblox Watch Car garage and gacha screen. Dark brushed gunmetal titanium chamfered frame matching the reference watch HUD style, glowing cyan side energy accents, refined gold top header trim bar, clean dark translucent glass interior ready for Roblox UI layout. Sharp clean game interface panel, transparent background outside frame, no text, no letters.",
+        "request_id": "gamerblx-gui-gacha-panel-v1"
+      },
+      "status": "succeeded",
+      "submitted_at": "2026-12-15T03:49:57Z",
+      "submit_response": {
+        "job_id": "6ae5a119-5c24-40fa-9f62-78a68f3f29de",
+        "request_id": "gamerblx-gui-gacha-panel-v1",
+        "tool": "generation_gui",
+        "status": "queued",
+        "attempt_count": 1,
+        "result": null,
+        "error": null,
+        "retryable": false,
+        "created_at": "2026-12-15T03:49:57.614048+00:00",
+        "updated_at": "2026-12-15T03:49:57.614048+00:00"
+      },
+      "is_error": false,
+      "job_id": "6ae5a119-5c24-40fa-9f62-78a68f3f29de",
+      "last_poll": {
+        "job_id": "6ae5a119-5c24-40fa-9f62-78a68f3f29de",
+        "request_id": "gamerblx-gui-gacha-panel-v1",
+        "tool": "generation_gui",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "execution_attempt": 1,
+        "result": {
+          "assets": [
+            {
+              "x": 20,
+              "y": 20,
+              "id": "asset_1797306611958_0_67zv0nks5vt",
+              "label": "Sleek wide futuristic 1",
+              "scale": 1,
+              "image_url": "https://azyjlkhpdgafuobyxoax.supabase.co/storage/v1/object/public/asset-images/1040c184-1f21-425c-ac88-ce820160237a/mcp/6ae5a119-5c24-40fa-9f62-78a68f3f29de/u1-e1-0.png",
+              "artifact_ref": "mcp-artifact:6ae5a119-5c24-40fa-9f62-78a68f3f29de:0"
+            }
+          ],
+          "billing": {
+            "commitDeferred": true,
+            "freeThumbnailUsed": false
+          },
+          "artifacts": [
+            {
+              "artifact_ref": "mcp-artifact:6ae5a119-5c24-40fa-9f62-78a68f3f29de:0",
+              "kind": "image",
+              "index": 0,
+              "url": "https://azyjlkhpdgafuobyxoax.supabase.co/storage/v1/object/public/asset-images/1040c184-1f21-425c-ac88-ce820160237a/mcp/6ae5a119-5c24-40fa-9f62-78a68f3f29de/u1-e1-0.png"
+            }
+          ]
+        },
+        "error": null,
+        "retryable": false,
+        "created_at": "2026-12-15T03:49:57.614048+00:00",
+        "updated_at": "2026-12-15T03:50:12.407955+00:00"
+      },
+      "local_path": "assets/gui/gacha_panel_frame.png",
+      "image_size": [
+        1388,
+        815
+      ]
+    },
+    "gamerblx-gui-btn-cyan-v1": {
+      "tool": "generation_gui",
+      "request_id": "gamerblx-gui-btn-cyan-v1",
+      "arguments": {
+        "type": "gui_button",
+        "count": 1,
+        "reference_asset_ids": [
+          "mcp-artifact:0dbc06cc-f0ba-492d-8d32-49d18d0d6964:0"
+        ],
+        "prompt": "Clean horizontal beveled sci-fi game UI button for Roblox Watch Car menu. Dark gunmetal titanium chamfered frame with bright glowing cyan energy core bar and subtle metallic specular highlight, matching the reference watch HUD aesthetic. Empty center ready for text overlay, transparent background, no text.",
+        "request_id": "gamerblx-gui-btn-cyan-v1"
+      },
+      "status": "succeeded",
+      "submitted_at": "2026-12-15T03:50:20Z",
+      "submit_response": {
+        "job_id": "3053531b-e785-40ce-baca-93f7f42edc87",
+        "request_id": "gamerblx-gui-btn-cyan-v1",
+        "tool": "generation_gui",
+        "status": "queued",
+        "attempt_count": 1,
+        "result": null,
+        "error": null,
+        "retryable": false,
+        "created_at": "2026-12-15T03:50:21.423983+00:00",
+        "updated_at": "2026-12-15T03:50:21.423983+00:00"
+      },
+      "is_error": false,
+      "job_id": "3053531b-e785-40ce-baca-93f7f42edc87",
+      "last_poll": {
+        "job_id": "3053531b-e785-40ce-baca-93f7f42edc87",
+        "request_id": "gamerblx-gui-btn-cyan-v1",
+        "tool": "generation_gui",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "execution_attempt": 1,
+        "result": {
+          "assets": [
+            {
+              "x": 20,
+              "y": 20,
+              "id": "asset_1797306633286_0_kmz3wmnoxr8",
+              "label": "Clean horizontal beveled 1",
+              "scale": 1,
+              "image_url": "https://azyjlkhpdgafuobyxoax.supabase.co/storage/v1/object/public/asset-images/1040c184-1f21-425c-ac88-ce820160237a/mcp/3053531b-e785-40ce-baca-93f7f42edc87/u1-e1-0.png",
+              "artifact_ref": "mcp-artifact:3053531b-e785-40ce-baca-93f7f42edc87:0"
+            }
+          ],
+          "billing": {
+            "commitDeferred": true,
+            "freeThumbnailUsed": false
+          },
+          "artifacts": [
+            {
+              "artifact_ref": "mcp-artifact:3053531b-e785-40ce-baca-93f7f42edc87:0",
+              "kind": "image",
+              "index": 0,
+              "url": "https://azyjlkhpdgafuobyxoax.supabase.co/storage/v1/object/public/asset-images/1040c184-1f21-425c-ac88-ce820160237a/mcp/3053531b-e785-40ce-baca-93f7f42edc87/u1-e1-0.png"
+            }
+          ]
+        },
+        "error": null,
+        "retryable": false,
+        "created_at": "2026-12-15T03:50:21.423983+00:00",
+        "updated_at": "2026-12-15T03:50:33.608235+00:00"
+      },
+      "local_path": "assets/gui/action_button_cyan.png",
+      "image_size": [
+        1463,
+        444
+      ]
+    },
+    "gamerblx-gui-btn-gold-v1": {
+      "tool": "generation_gui",
+      "request_id": "gamerblx-gui-btn-gold-v1",
+      "arguments": {
+        "type": "gui_button",
+        "count": 1,
+        "reference_asset_ids": [
+          "mcp-artifact:0dbc06cc-f0ba-492d-8d32-49d18d0d6964:0"
+        ],
+        "prompt": "Premium horizontal beveled sci-fi game UI button for Roblox Watch Car Lucky Spin and Ultimate action. Dark gunmetal titanium frame trimmed with radiant metallic gold bevels and glowing amber-gold energy core, matching the reference watch HUD aesthetic. Empty center ready for text overlay, transparent background, no text.",
+        "request_id": "gamerblx-gui-btn-gold-v1"
+      },
+      "status": "succeeded",
+      "submitted_at": "2026-12-15T03:50:40Z",
+      "submit_response": {
+        "job_id": "95dc610b-b9e2-491e-b03a-07e8a76f834a",
+        "request_id": "gamerblx-gui-btn-gold-v1",
+        "tool": "generation_gui",
+        "status": "queued",
+        "attempt_count": 1,
+        "result": null,
+        "error": null,
+        "retryable": false,
+        "created_at": "2026-12-15T03:50:41.389387+00:00",
+        "updated_at": "2026-12-15T03:50:41.389387+00:00"
+      },
+      "is_error": false,
+      "job_id": "95dc610b-b9e2-491e-b03a-07e8a76f834a",
+      "last_poll": {
+        "job_id": "95dc610b-b9e2-491e-b03a-07e8a76f834a",
+        "request_id": "gamerblx-gui-btn-gold-v1",
+        "tool": "generation_gui",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "execution_attempt": 1,
+        "result": {
+          "assets": [
+            {
+              "x": 20,
+              "y": 20,
+              "id": "asset_1797306660425_0_psbc0axsjb",
+              "label": "Premium horizontal beveled 1",
+              "scale": 1,
+              "image_url": "https://azyjlkhpdgafuobyxoax.supabase.co/storage/v1/object/public/asset-images/1040c184-1f21-425c-ac88-ce820160237a/mcp/95dc610b-b9e2-491e-b03a-07e8a76f834a/u1-e1-0.png",
+              "artifact_ref": "mcp-artifact:95dc610b-b9e2-491e-b03a-07e8a76f834a:0"
+            }
+          ],
+          "billing": {
+            "commitDeferred": true,
+            "freeThumbnailUsed": false
+          },
+          "artifacts": [
+            {
+              "artifact_ref": "mcp-artifact:95dc610b-b9e2-491e-b03a-07e8a76f834a:0",
+              "kind": "image",
+              "index": 0,
+              "url": "https://azyjlkhpdgafuobyxoax.supabase.co/storage/v1/object/public/asset-images/1040c184-1f21-425c-ac88-ce820160237a/mcp/95dc610b-b9e2-491e-b03a-07e8a76f834a/u1-e1-0.png"
+            }
+          ]
+        },
+        "error": null,
+        "retryable": false,
+        "created_at": "2026-12-15T03:50:41.389387+00:00",
+        "updated_at": "2026-12-15T03:51:00.830711+00:00"
+      },
+      "local_path": "assets/gui/action_button_gold.png",
+      "image_size": [
+        1571,
+        500
+      ]
+    },
+    "gamerblx-gui-icon-lockon-v1": {
+      "tool": "generation_gui",
+      "request_id": "gamerblx-gui-icon-lockon-v1",
+      "arguments": {
+        "type": "gui_icon",
+        "count": 1,
+        "reference_asset_ids": [
+          "mcp-artifact:0dbc06cc-f0ba-492d-8d32-49d18d0d6964:0"
+        ],
+        "prompt": "Futuristic glowing cyan and gold holographic target lock-on crosshair reticle icon for a Roblox Watch Car PvP shift-lock HUD button. Crisp geometric circular targeting brackets with center dot, clean vector-sharp game UI icon on pure transparent background, no text.",
+        "request_id": "gamerblx-gui-icon-lockon-v1"
+      },
+      "status": "insufficient_credits",
+      "submitted_at": "2026-12-15T03:51:08Z",
+      "submit_response": {
+        "error": "You are out of ForgeGUI credits. Upgrade your plan at https://forgegui.com/plans, then retry this request.",
+        "code": "insufficient_credits",
+        "daily_free": {
+          "balance": 0,
+          "daily_amount": 10000,
+          "refills_at": "2027-01-15T03:22:01.258269+00:00"
+        },
+        "upgrade_url": "https://forgegui.com/plans",
+        "error_code": "insufficient_credits",
+        "retryable": false,
+        "credits_required": 1600,
+        "credits_available": 585
+      },
+      "is_error": true
+    }
+  }
+}
