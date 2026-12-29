@@ -2,7 +2,7 @@
 
 **Game Roblox battle PvP mobil modifikasi yang dikendalikan melalui Jam Tangan (Watch Car) — dengan kamera FPP/TPP, Shift-Lock, 4 Kelas Elemen (`Water → Evolve: Ice`), Sistem Slot & Gacha (`Normal Spin` & `Lucky Spin`), Redeem Code, Combine (Fusion & Reaction) & Evolve 3 Tier, Rarity & Sinergi Part, PvE Mobil Aura Jahat, Ranked, FFA 4–8 Pemain, dan AFK Spot.**
 
-> Dokumentasi desain lengkap tersedia di [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) • Rangkuman perencanaan versi PDF (6 halaman, tanpa aset): [`docs/gameRblx_Game_Design_Summary.pdf`](docs/gameRblx_Game_Design_Summary.pdf).
+> Dokumentasi desain lengkap: [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) • Rangkuman perencanaan PDF (6 halaman): [`docs/gameRblx_Game_Design_Summary.pdf`](docs/gameRblx_Game_Design_Summary.pdf) • Panduan Handoff Implementasi untuk GPT/Codex: [`docs/GPT_IMPLEMENTATION_BRIEF.md`](docs/GPT_IMPLEMENTATION_BRIEF.md).
 
 ---
 
