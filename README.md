@@ -55,6 +55,11 @@ Acuan gaya visual (*concept art*) terinspirasi **Watch Car** versi lebih tajam d
 ### 4 Slot Part Modular (`Armor`, `Engine`, `Tires`, `Core` — Rare → Epic → Legendary)
 ![Watch Car Modular Parts Concept Art Sheet](docs/concepts/watch_car_parts_concept_sheet.jpg)
 
+### Prototype Arena Battle League — Gaya Anime *Watch Car* (Referensi 4 Sudut untuk 3D)
+![Watch Car Anime Battle League Arena — 4-View Reference Sheet](docs/concepts/arena_anime/watchcar_arena_4view_sheet.png)
+
+*(Gambar resolusi penuh bebas teks/mobil siap untuk referensi 3D: [Aerial 3/4](docs/concepts/arena_anime/01_arena_hero_iso.jpg) • [Track POV](docs/concepts/arena_anime/02_arena_track_pov.jpg) • [Top-Down 90°](docs/concepts/arena_anime/03_arena_topdown_layout.jpg) • [Exterior Shell](docs/concepts/arena_anime/04_arena_exterior_side.jpg))*
+
 ---
 
 ## Preview Aset Kasar (Blockout 3D Playable Placeholder)
