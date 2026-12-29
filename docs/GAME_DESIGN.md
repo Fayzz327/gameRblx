@@ -1,17 +1,27 @@
 # Game Design Document (GDD) — Watch Car PvP (`gameRblx`)
 
-Dokumen acuan resmi untuk pengembangan game Roblox **battle PvP mobil modifikasi yang dikendalikan melalui Jam Tangan (Watch Car)** menggunakan arsitektur Rojo + Luau.
+Dokumen acuan resmi untuk pengembangan game Roblox **battle PvP mobil modifikasi yang dikendalikan melalui Jam Tangan (Watch Car)** menggunakan arsitektur **Multi-Place Roblox (Hub Lobby + PvP Battle Arena + PvE Farming World)** berbasis Rojo + Luau (`--!strict`).
 
 ---
 
-## 1. Visi & Core Loop
+## 1. Visi, Core Loop & Arsitektur Multi-Place Server Roblox
 
 - **Konsep Utama:** Pemain bertindak sebagai *Master* yang mengendalikan mobil modifikasi beraura elemen di arena PvP/PvE, dengan telemetri kendaraan ditampilkan melalui **HUD berbentuk Jam Tangan** di pojok kiri atas layar (menggantikan posisi minimap).
 - **Loop Utama:**
-  1. Pasang **Jam Tangan**, **4 Part Mobil**, **Skill**, dan **Skin** di Garasi.
-  2. Bertarung di **PvP Casual / Ranked / Arena FFA (4–8 pemain)** atau berburu **NPC Mobil Aura Jahat (PvE)** untuk menaikkan **Level per Skill** & mencari material.
-  3. Gunakan **AFK Spot** di lobby saat istirahat untuk peluang mendapatkan item langka secara berkala.
-  4. Rakit kombinasi part bersinergi untuk memaksimalkan elemen bawaan mobil dan naik peringkat.
+  1. Mulai di **Hub / Main Lobby** (zona aman): beli gear/part, kelola Garasi & Fusion, putar Gacha (*Normal/Lucky Spin*), klaim Redeem Code, ambil Quest, atau istirahat di **AFK Spot**.
+  2. Pilih portal/menu ke **PvP Battle Arena** (*Casual 1v1/2v2*, *Ranked*, *FFA 4–8*) **atau** masuk **PvE Farming World** sesuai tingkatan level untuk berburu **NPC Mobil Aura Jahat** (menaikkan **Level per Skill** & **Level Akun**).
+  3. Rakit kombinasi part bersinergi + evolusikan elemen (`Water → Ice`, dll.) untuk naik peringkat Ranked dan membuka zona Farming tier lebih tinggi.
+
+### Arsitektur Server Roblox (Multi-Place Experience / Universe)
+1 Experience terdiri dari **3 peran Place** yang berbagi **1 `DataStore` (Profil Pemain)** dan **1 codebase Rojo** (`PlaceConfig.luau` mendeteksi `ServerRole = "Hub" | "PvPArena" | "PvEFarming"` lewat `game.PlaceId`, lengkap dengan *fallback* single-place untuk playtest lokal di Roblox Studio):
+
+| Place / Server Role | Fungsi & Isi Map | Kapasitas & Akses |
+| --- | --- | --- |
+| **1. Hub / Main Lobby** *(Spawn Awal)* | Zona aman non-PvP: Toko Gear/Part, Garasi & Fusion, Mesin Gacha, Terminal Redeem Code, NPC Quest, **AFK Watch Charging Spot**, Leaderboard Ranked, & Portal/UI pilihan Mode. | ~20–30 pemain/server; spawn otomatis saat klik *Play*. |
+| **2. PvP Battle Arena** *(Instanced `ReservedServer`)* | Arena *Watch Car Battle League* terisolasi untuk **PvP Casual**, **Ranked**, dan **Arena FFA (4–8 pemain)** agar fisika mobil bebas lag dari pemain Hub. Selesai match → simpan hadiah/rating → kembali ke Hub atau *Play Again*. | Antrean lintas-server via `MemoryStoreService` → teleport grup ke `ReservedServer` via `TeleportService`. |
+| **3. PvE Farming World** *(Zona Bertingkat Level)* | Map khusus berburu **NPC Mobil Aura Jahat** (EXP Akun, **Level per Skill**, koin, *Evolution Core*) dengan 4 tingkatan zona terkunci **Level Pemain** (divalidasi 100% di server):<br>• **Tier 1 (Lv. 1+):** *Street Outskirts* — Minion Aura Jahat<br>• **Tier 2 (Lv. 10+):** *Neon Industrial* — Elite + Mini-Boss *(bareng milestone Lucky Spin Lv.10)*<br>• **Tier 3 (Lv. 25+):** *Corrupted Highway* — Elite Elemental (EXP Skill besar + drop Rare/Epic)<br>• **Tier 4 (Lv. 50+):** *Abyssal Citadel* — Apex Boss NPC (drop *Evolution Core* & Part Epic/Legendary) | ~8–12 pemain/server; portal/teleport wajib validasi level di server Hub maupun saat `PlayerAdded` di Place tujuan. |
+
+> **Keamanan Data Lintas-Server:** `PlayerDataService` wajib memakai *session-locked DataStore* (`ProfileStore`) dan menyimpan + melepas lock sesi sebelum `TeleportService:TeleportAsync` agar tidak terjadi duplikasi item atau *rollback*.
 
 ---
 
@@ -49,7 +59,7 @@ Dokumen acuan resmi untuk pengembangan game Roblox **battle PvP mobil modifikasi
 
 ## 3. Sistem 4 Kelas Elemen, Combine (Fusion & Reaction) & Evolve
 
-Setiap mobil memiliki **1 Elemen Bawaan** pada slot aktifnya yang selalu dipertahankan saat mengganti part. **Es (`Ice`)** merupakan **bentuk Evolusi dari Air (`Water`)**, sehingga total terdapat **13 Elemen Unik** yang dibagi ke dalam **4 Kelas Progresi**.
+Setiap mobil memiliki **1 Elemen Bawaan** pada slot aktifnya yang selalu dipertahankan saat mengganti part. **Es (`Ice`)** merupakan **bentuk Evolusi dari Air (`Water`)**, sehingga total terdapat **13 Elemen Unik** yang dibagi ke dalam **4 Kelas Progresi** (penamaan resmi: **`Rock`** untuk Batu, **`Leaf`** untuk Daun).
 
 ### A. Pembagian 4 Kelas Elemen
 
@@ -59,14 +69,14 @@ Setiap mobil memiliki **1 Elemen Bawaan** pada slot aktifnya yang selalu diperta
 | **Api (`Fire`)** | *Oil Spill & Ignite* | Dodge jatuhkan minyak; Boost/Skill membakar jadi zona api DoT. | `Fire → Blaze / Blue Flame → Inferno` |
 | **Air (`Water`)** | *Hydro Surge* | Selancar gelombang cepat, dorong lawan, & beri status *Wet*. | **`Water → Ice (Ice Slide/Slow) → Absolute Zero`** |
 | **Angin (`Wind`)** | *Aero Glide* | Terbang sementara melewati jebakan darat & tabrakan bawah (*capped altitude*). | `Wind → Cyclone → Skybreaker` |
-| **Batu (`Earth`)** | *Submerge* | Menyelam bawah tanah (kebal serangan darat, anti-*void* collider), lalu meledak (*Knockup*). | `Earth → Obsidian / Crystal → Tectonic` |
+| **Batu (`Rock`)** | *Submerge* | Menyelam bawah tanah (kebal serangan darat, anti-*void* collider), lalu meledak (*Knockup*). | `Rock → Obsidian / Crystal → Tectonic` |
 
 #### Kelas 2 — Advanced (`Rare` • 4 Elemen Taktis)
 | Elemen | Mekanik Dodge / Gerak Khas | Efek Pertarungan |
 | --- | --- | --- |
 | **Petir (`Lightning`)** | *Volt Surge* | Dash zig-zag berkecepatan tinggi di permukaan + *Chain Shock* (ganggu CD lawan). |
 | **Metal (`Metal`)** | *Iron Guard* | Mode baja berat: anti-knockback + bonus damage *ramming*. |
-| **Alam (`Nature`)** | *Thorn Dash* | Menebar akar berduri (*Root/Slow*) + regenerasi tipis kondisi part/HP. |
+| **Daun (`Leaf`)** | *Thorn Dash* | Menebar akar berduri (*Root/Slow*) + regenerasi tipis kondisi part/HP. |
 | **Racun (`Toxic`)** | *Venom Trail* | Jejak kabut/cairan korosif yang mengikis HP (DoT) & durability *Armor*. |
 
 #### Kelas 3 — Eclipse (`Epic` • 2 Elemen Kontras)
@@ -87,14 +97,14 @@ Setiap mobil memiliki **1 Elemen Bawaan** pada slot aktifnya yang selalu diperta
 ### B. Sistem Combine Elemen (Dual System)
 1. **Fusion di Garasi / Jam Tangan (Hybrid Element):**
    Menggabungkan **Elemen Bawaan Mobil + Element Core ke-2** (atau elemen hasil evolusi seperti `Ice` dari `Water`) di Watch untuk membentuk elemen *Hybrid*:
-   - `Fire + Earth` → **Magma** (bawah tanah + kolam lava cair)
+   - `Fire + Rock` → **Magma** (bawah tanah + kolam lava cair)
    - `Ice (Evolved Water) + Wind` → **Blizzard** (terbang sambil menyebar badai es licin)
    - `Fire + Wind` → **Plasma / Solar** (boost super cepat berapi + tembakan energi panas)
    - `Lightning + Metal` → **Electromagnet** (tarikan magnet + setrum area)
-   - `Water + Earth` → **Quicksand** (zona lumpur pengunci gerak & drift)
+   - `Water + Rock` → **Quicksand** (zona lumpur pengunci gerak & drift)
    - `Ice (Evolved Water) + Lightning` → **Superconductor** (drift super cepat + *Stun* singkat)
    - `Toxic + Wind` → **Venom Mist** (awan racun luas yang bergerak)
-   - `Toxic + Nature` → **Blightthorn** (akar beracun yang mengikis HP + *Root*)
+   - `Toxic + Leaf` → **Blightthorn** (akar beracun yang mengikis HP + *Root*)
    - `Fire + Shadow` → **Darkflame** (api gelap penghambat pemulihan *Core*/CD)
    - `Gravity + Void` → **Event Horizon** (tarikan vakum + ledakan dimensi)
    - `Void + Light` → **Flash Warp** (teleport instan + ledakan cahaya silau di titik muncul)
@@ -107,34 +117,42 @@ Setiap mobil memiliki **1 Elemen Bawaan** pada slot aktifnya yang selalu diperta
    - `Fire + Wind` → **Firestorm** (memperluas & mendorong zona api)
    - `Fire + Water` → **Steam Cloud** (kabut uap pemutus pandangan/*Shift-Lock*)
    - `Fire + Toxic` → **Toxic Blast** (ledakan gas beracun instan)
-   - `Nature + Water` → **Overgrowth** (akar membesar & memperpanjang *Root*)
+   - `Leaf + Water` → **Overgrowth** (akar membesar & memperpanjang *Root*)
 
 ### C. Sistem Evolusi Elemen (3 Tier)
 - **Alur Tier:** **Tier 1 (Base)** → **Tier 2 (Ascended)** *(termasuk `Water → Ice`)* → **Tier 3 (Awakened)**.
 - **Syarat Evolve:**
-  1. **Level Skill elemen** mencapai syarat tertentu (EXP dari mengalahkan **NPC Mobil Aura Jahat**).
+  1. **Level Skill elemen** mencapai syarat tertentu (EXP dari mengalahkan **NPC Mobil Aura Jahat** di PvE Farming World).
   2. **Evolution Core / Essence** (drop dari **Boss NPC PvE**, hadiah **Ranked**, atau drop langka dari **AFK Spot**).
 - **Aturan Balance PvP:** Kenaikan stat dari *Evolve* dibatasi (*capped*) agar elemen **Starter yang sudah Evolve** mampu bersaing sehat melawan Kelas 2–4 melalui kombinasi part bersinergi & skill pemain.
 
 ---
 
-## 4. Sistem Klasifikasi Rarity, Kombinasi Part & Balance
+## 4. Sistem Klasifikasi Rarity (Watch, Part, Skill, Skin), Kombinasi Part & Balance
 
-Klasifikasi rarity berlaku untuk **Jam Tangan**, **Part Mobil** (`Armor`, `Engine`, `Tires`, `Core`), **Skill**, dan **Skin**:
+Klasifikasi rarity berlaku untuk **Jam Tangan (Watch)**, **Part Mobil** (`Armor`, `Engine`, `Tires`, `Core`), **Skill**, dan **Skin**:
 `Common` → `Uncommon` → `Rare` → `Epic` → `Legendary`.
 
-### Formula Keseimbangan (Base Power Floor + Capped Synergy)
+### A. Peran Rarity Jam Tangan (*Watch*) & *Skill* (Terkontrol & Non-P2W)
+- **Rarity Jam Tangan (*Watch*):** Mengubah desain & warna bezel Watch HUD + memberi bonus utilitas ringan (*capped*) tanpa merusak *Base Power Floor* part: `Common (+0%)`, `Uncommon (+5% Max Boost)`, `Rare (+8% Max Boost, +5% Ultimate Charge)`, `Epic (+10% Max Boost, +8% Ultimate Charge, buka slot Fusion)`, `Legendary (+12% Max Boost, +10% Ultimate Charge, +10% cepat Summon/Recall, efek aura bezel)`.
+- **Rarity Skill vs Level Skill:** *Rarity Skill* menentukan jenis variasi efek/taktik (misal *Common* proyektil tunggal → *Epic/Legendary* proyektil bercabang/efek zona khusus), sedangkan **Level Skill** (naik dari PvE NPC Aura Jahat) meningkatkan *scaling* efektivitas hingga batas atas (*capped* di PvP Ranked agar skill pemain tetap utama).
+
+### B. Formula Keseimbangan Part (Base Power Floor + Capped Synergy)
 Tujuan: **Build bersinergi + skill pemain bisa mengalahkan build 1 tier lebih tinggi yang asal pasang, tetapi build tier rendah tidak mungkin secara tidak wajar mengalahkan build Legendary + Epic.**
 
 - **Bobot Power Dasar per Part:**
   - `Common = 12` | `Uncommon = 16` | `Rare = 22` | `Epic = 30` | `Legendary = 44`
 - **Multiplier Sinergi & Efek Kombinasi (berbasis Tag Part):**
-  - **Full Synergy (tag saling cocok & selaras elemen):** hingga **`+30%` (`×1.30`)** + mengaktifkan **Efek Combo Unik**.
+  - **Full Synergy (tag saling cocok & selaras elemen):** hingga **`+30%` (`×1.30`)** + mengaktifkan **Efek Combo Unik** (`ComboId`):
+    - `DriftFlow` *(≥3 part bertag `Drift`)*: sudut drift lebih stabil + pengisian Ultimate Gauge `+18%` saat drift.
+    - `HeavyJuggernaut` *(≥3 part bertag `Heavy`)*: bonus *ramming* knockback `+20%` + tahan dorongan lawan.
+    - `BurstOverdrive` *(≥3 part bertag `Burst`)*: regen energi Boost `+15%` + bonus *burst* skill pertama setelah Boost.
+    - `ElementalResonance` *(≥2 part punya tag elemen sama dengan mobil)*: durasi efek/zona elemen bawaan `+20%`.
   - **Neutral:** **`1.00×`**.
   - **Conflict / Asal Pasang:** **`-15%` (`×0.85`)**, tanpa efek combo.
 - **Visual Part Modular:** Bentuk 3D mobil berubah mengikuti model part yang dipasang, sedangkan **warna cahaya energi/neon part otomatis menyatu dengan elemen bawaan mobil** (*Adaptive Element Tint*, dengan opsi override di sistem Skin).
 
-### Uji Kasus Keseimbangan
+### C. Uji Kasus Keseimbangan
 1. **`[Epic, Rare, Common, Common]` (Full Synergy) vs `[Epic, Epic, Epic, Epic]` (Conflict):**
    - `76 × 1.30 = 98.8` (+ Efek Combo) vs `120 × 0.85 = 102.0` → selisih ~3%, **bisa menang lewat combo & skill pemain**.
 2. **`[Legendary, Epic, Epic, Rare]` (Conflict) vs `[Rare, Uncommon, Common, Common]` (Full Synergy):**
@@ -145,7 +163,7 @@ Tujuan: **Build bersinergi + skill pemain bisa mengalahkan build 1 tier lebih ti
 ## 5. Sistem Slot Elemen, Gacha (Normal & Lucky Spin) & Redeem Code
 
 ### A. Sistem Slot Elemen
-- **Slot 1 (Gratis di Awal):** Pemain baru bebas memilih **1 dari 4 Elemen Starter** (`Fire`, `Water`, `Wind`, `Earth`). Elemen di slot aktif bisa diganti kapan saja lewat **Gacha (Spin)**.
+- **Slot 1 (Gratis di Awal):** Pemain baru bebas memilih **1 dari 4 Elemen Starter** (`Fire`, `Water`, `Wind`, `Rock`). Elemen di slot aktif bisa diganti kapan saja lewat **Gacha (Spin)**.
 - **Slot 2 (Gratis via Progresi):** Terbuka gratis saat pemain mencapai **milestone Level / Misi Progresi** (memberi jalur F2P agar bisa menyimpan 2 elemen untuk ganti taktik atau *Fusion*).
 - **Slot 3, 4, dst. (Robux Gamepass):** Slot penyimpanan tambahan dibeli lewat **Robux** (`MarketplaceService`).
 
@@ -165,32 +183,32 @@ Tujuan: **Build bersinergi + skill pemain bisa mengalahkan build 1 tier lebih ti
 
 ## 6. Mode Permainan, PvE Evil Aura NPC, Skill Leveling & AFK Spot
 
-1. **PvP Casual:** Duel cepat (1v1 / 2v2) untuk latihan, misi harian, & koin.
-2. **PvP Ranked:** Sistem rating/tier kompetitif + matchmaking seimbang.
-3. **Arena FFA (4–8 Pemain):** Pertarungan bebas di arena besar; pemenang ditentukan oleh *last car standing* / skor eliminasi.
-4. **PvE — Mobil Aura Jahat (NPC) & Level per Skill:**
-   - NPC mobil beraura jahat bertingkat (Minion → Elite → Boss).
-   - Mengalahkan NPC memberi **EXP Akun** (untuk buka Slot 2 & Lucky Spin kelipatan level 10), **EXP per Skill**, koin gacha, serta peluang drop part/Evolution Core.
-5. **AFK Spot (Watch Charging Zone):**
+1. **PvP Casual (`PvPArena` ReservedServer):** Duel cepat (1v1 / 2v2) untuk latihan, misi harian, & koin.
+2. **PvP Ranked (`PvPArena` ReservedServer):** Sistem rating/tier kompetitif + matchmaking lintas-server (`MemoryStoreService`).
+3. **Arena FFA (4–8 Pemain, `PvPArena` ReservedServer):** Pertarungan bebas di arena *Battle League* (mendukung **8 titik `LaunchSpawn`** — 4 terowongan utama + 4 titik sekunder lintasan luar); pemenang adalah *last car standing* / skor eliminasi.
+4. **PvE — Mobil Aura Jahat (`PvEFarming` Place, 4 Tingkatan Level):**
+   - Zona bertingkat terbuka otomatis sesuai **Level Pemain** (`Tier 1 Lv.1+`, `Tier 2 Lv.10+`, `Tier 3 Lv.25+`, `Tier 4 Lv.50+`) berisi NPC bertingkat (`Minion → Elite → Boss`).
+   - Mengalahkan NPC memberi **EXP Akun** (membuka Zona Farming baru, Slot 2, & Lucky Spin kelipatan level 10), **EXP per Skill**, koin gacha, serta drop Part/Evolution Core.
+5. **AFK Spot (Watch Charging Zone di `Hub` Place):**
    - Zona khusus di lobby (validasi posisi di server) yang memberi roll berkala untuk koin, material evolusi, dan peluang item langka.
 
 ---
 
-## 7. Roadmap Implementasi Teknis (Rojo / Luau)
+## 7. Roadmap Implementasi Teknis (Rojo / Luau Multi-Place)
 
-- [x] **Phase 0 — Perencanaan & Blueprint:** Finalisasi GDD (`docs/GAME_DESIGN.md`), sistem 4 kelas elemen, Slot & Gacha, serta acuan konsep visual (`docs/concepts/`).
-- [x] **Phase 0.5 — Aset Kasar (Blockout 3D) & Asset Showroom:** Katalog mobil/part & procedural blockout builder siap playtest.
-- [ ] **Phase 1 — Core RC Physics, FPP/TPP, Shift-Lock, `ElementRegistry` & Watch HUD (Roblox):**
-  - Custom Raycast/LinearVelocity RC car controller + auto-upright.
-  - Sistem kamera FPP/TPP (`V`) + Shift-Lock target (`Shift`) di client.
-  - Watch HUD pojok kiri atas (`ScreenGui` compact) + sistem kerusakan 4 bagian mobil.
-  - Fondasi `ElementRegistry` + **4 Elemen Starter** (`Fire`, `Water`, `Wind`, `Earth`) & reaksi arena dasar.
-- [ ] **Phase 2 — Sistem Slot, Gacha (Normal/Lucky Spin), Redeem Code, Rarity, Part Synergy & DataStore:**
-  - `ProfileStore` / *session-locked DataStore* untuk Slot, Inventory, Level Akun (bonus Lucky Spin tiap kelipatan 10), Koin, & Redeem Code.
-  - UI Gacha (dengan *odds* transparan + cek `PolicyService`), Garasi + `SynergyCalculator`, serta **Kelas 2 Advanced** (`Lightning`, `Metal`, `Nature`, `Toxic`).
-- [ ] **Phase 3 — PvE Mobil Aura Jahat (NPC), Level per Skill, Misi & Evolusi Elemen (`Water → Ice` dll.):**
-  - AI mobil NPC bertingkat + Boss NPC, sistem Misi/Daily Quest, EXP per skill, & **Evolusi Tier 2–3** + sistem **Fusion**.
-- [ ] **Phase 4 — Mode PvP Casual, Ranked & Arena FFA (4–8 Pemain):**
-  - Matchmaking, state ronde FFA/Duel, rating Ranked, & leaderboard.
-- [ ] **Phase 5 — Kelas 3–4 (`Eclipse` & `Cosmic`), AFK Spot, Skin & Polish:**
-  - `Shadow`, `Light`, `Gravity`, `Chrono`, `Void`, zona AFK server-validated, Robux Gamepass/DevProduct (`MarketplaceService`), VFX/SFX, & integrasi 3D Mesh final.
+- [x] **Phase 0 & 0.5 — Perencanaan, Konsep Visual, Katalog & Blockout 3D:** GDD, katalog 13 mobil Stage-1 (`Rock` & `Leaf`) + 20 part modular, serta procedural blockout & Asset Showroom.
+- [x] **Phase 0.75 — Aset 3D Stage-1, Referensi Arena Anime 4 Sudut & UI Kit:** 13 `.glb` Sculta V4, map Blender + referensi 4 sudut anime Watch Car, & 5 aset GUI transparan ForgeGUI.
+- [ ] **Phase 1 — Multi-Place Foundation (`PlaceConfig` / `ServerRole`), Core RC Physics, FPP/TPP, Shift-Lock, `ElementRegistry` & Watch HUD:**
+  - `PlaceConfig.luau` (`Hub` / `PvPArena` / `PvEFarming` + Studio single-place fallback).
+  - Custom Raycast/LinearVelocity RC car controller + auto-upright + penalti `Engine`/`Tires`/`Core`.
+  - Kamera FPP/TPP (`V`) + Shift-Lock target (`Shift`) + Watch HUD bulat ringkas pojok kiri atas.
+  - Fondasi `ElementRegistry` + **4 Elemen Starter** (`Fire`, `Water`, `Wind`, `Rock`) & reaksi arena dasar.
+- [ ] **Phase 2 — Hub Lobby Services, Slot, Gacha (Normal/Lucky), Redeem Code, `SynergyCalculator` & Cross-Place DataStore:**
+  - *Session-locked DataStore* (`ProfileStore`) aman lintas-Place untuk Slot, Inventory, Watch Rarity, Level Akun (bonus Lucky Spin kelipatan 10), Koin, & Redeem Code.
+  - Toko Gear/Part, Garasi + `SynergyCalculator` (4 `ComboId`), UI Gacha + `PolicyService`, serta **Kelas 2 Advanced** (`Lightning`, `Metal`, `Leaf`, `Toxic`).
+- [ ] **Phase 3 — `PvEFarming` Place (Zona Level-Gated Tier 1–4), PvE NPC Aura Jahat, Level per Skill, Misi & Evolusi (`Water → Ice`):**
+  - Portal teleport Hub ↔ PvE Farming dengan validasi level server, AI NPC `Minion/Elite/Boss`, EXP per Skill, Misi, Evolusi Tier 2–3, & Fusion 13 Hybrid.
+- [ ] **Phase 4 — `PvPArena` ReservedServer, `MemoryStoreService` Matchmaking, PvP Casual/Ranked & FFA (4–8 Pemain):**
+  - Antrean lintas-server dari Hub, teleport grup ke `ReservedServer` (8 `LaunchSpawn`), siklus ronde, rating Ranked, & return-to-Hub.
+- [ ] **Phase 5 — Kelas 3–4 (`Eclipse` & `Cosmic`), AFK Spot di Hub, Monetisasi Robux, Skin & Integrasi 3D Final:**
+  - `Shadow`, `Light`, `Gravity`, `Chrono`, `Void` (server raycast + telegraph teleport), AFK Spot server-validated di Hub, `MarketplaceService`, & integrasi mesh 3D Arena Anime + Mobil final.

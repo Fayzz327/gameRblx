@@ -1,8 +1,8 @@
 # gameRblx
 
-**Game Roblox battle PvP mobil modifikasi yang dikendalikan melalui Jam Tangan (Watch Car) — dengan kamera FPP/TPP, Shift-Lock, 4 Kelas Elemen (`Water → Evolve: Ice`), Sistem Slot & Gacha (`Normal Spin` & `Lucky Spin`), Redeem Code, Combine (Fusion & Reaction) & Evolve 3 Tier, Rarity & Sinergi Part, PvE Mobil Aura Jahat, Ranked, FFA 4–8 Pemain, dan AFK Spot.**
+**Game Roblox battle PvP mobil modifikasi yang dikendalikan melalui Jam Tangan (Watch Car) — dengan arsitektur server Multi-Place (`Hub Lobby` + `PvP Battle Arena` + `PvE Farming World` bertingkat level), kamera FPP/TPP, Shift-Lock, 4 Kelas Elemen (`Rock` & `Leaf`, `Water → Evolve: Ice`), Sistem Slot & Gacha (`Normal Spin` & `Lucky Spin`), Redeem Code, Combine & Evolve 3 Tier, Rarity & Sinergi Part, Ranked, FFA 4–8 Pemain, dan AFK Spot.**
 
-> Dokumentasi desain lengkap: [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) • Rangkuman perencanaan PDF (6 halaman): [`docs/gameRblx_Game_Design_Summary.pdf`](docs/gameRblx_Game_Design_Summary.pdf) • Panduan Handoff Implementasi untuk GPT/Codex: [`docs/GPT_IMPLEMENTATION_BRIEF.md`](docs/GPT_IMPLEMENTATION_BRIEF.md).
+> Dokumentasi desain lengkap: [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) • Rangkuman perencanaan PDF (7 halaman): [`docs/gameRblx_Game_Design_Summary.pdf`](docs/gameRblx_Game_Design_Summary.pdf) • Panduan Handoff Implementasi untuk GPT/Codex: [`docs/GPT_IMPLEMENTATION_BRIEF.md`](docs/GPT_IMPLEMENTATION_BRIEF.md).
 
 ---
 
@@ -33,7 +33,7 @@ Untuk menghasilkan **model 3D `.glb` 13 mobil Stage-1 yang 100% presisi mengikut
 #### Perbandingan Side-by-Side: Konsep 2D vs Model 3D Sculta V4
 ![Concept Art vs Sculta V4 3D Comparison](docs/renders/sculta_v4_vs_concept.png)
 
-> **Roster Tahap Awal (13 Mobil):** `Class 1 Starter` (Fire C, Water D, Wind A, Earth E) · `Class 2 Advanced` (Lightning A, **Metal B — Chrome Valkyrie**, Nature A, Toxic B) · `Class 3 Eclipse` (Shadow F, Light F) · `Class 4 Cosmic` (Gravity F, Chrono B, Void E). Seluruhnya sudah di-upgrade ke **Sculta V4** (4 arketipe bodi Catmull-Rom & faceted, panel/lampu/pilar NURBS *surface-projected* tanpa celah, 6 desain pelek *deep-dish*, `WT=ok NM=0 B=0`, ban menapak presisi di `Z = 0.000`). Bentuk **Evolve** (termasuk `Water → Ice`) ditunda untuk tahap berikutnya.
+> **Roster Tahap Awal (13 Mobil):** `Class 1 Starter` (Fire C, Water D, Wind A, **Rock** [Earth E]) · `Class 2 Advanced` (Lightning A, **Metal B — Chrome Valkyrie**, **Leaf** [Nature A], Toxic B) · `Class 3 Eclipse` (Shadow F, Light F) · `Class 4 Cosmic` (Gravity F, Chrono B, Void E). Seluruhnya sudah di-upgrade ke **Sculta V4** (4 arketipe bodi Catmull-Rom & faceted, panel/lampu/pilar NURBS *surface-projected* tanpa celah, 6 desain pelek *deep-dish*, `WT=ok NM=0 B=0`, ban menapak presisi di `Z = 0.000`). Bentuk **Evolve** (termasuk `Water → Ice`) ditunda untuk tahap berikutnya.
 > *(Close-up Hero: [Metal B Studio](docs/renders/sculta_cars/06_metal_chrome_valkyrie_studio.png) · [Metal B 4-View](docs/renders/sculta_cars/06_metal_chrome_valkyrie_quad.png) · [Fire C Studio](docs/renders/sculta_cars/01_fire_phoenix_aero_studio.png) · [Chrono B Studio](docs/renders/sculta_cars/12_chrono_hourglass_hyper_studio.png) · [Void E Studio](docs/renders/sculta_cars/13_void_tesseract_warp_studio.png))*
 
 ### Aset 2D GUI Roblox — Watch Car Tactical UI Kit (Generated via ForgeGUI MCP)
@@ -87,21 +87,21 @@ Model blockout Luau sementara yang otomatis terpasang ke soket modular untuk keb
   - Map 3D **Watch Car PvP Battle Stadium Arena** (Oktagon, 3 Master Podium, 4 Boost Pad, 4 Power Orb, 4 Jump Ramp, Gateway Arch, Bridge & **AFK Watch Charging Zone**) (`assets/3d/map/watch_car_arena.glb` + render PBR `docs/renders/sculta_arena_pbr.png` + playable `src/shared/Assets/ArenaMapBuilder.luau`)
   - 5 aset **2D GUI Roblox** RGBA transparan via ForgeGUI MCP (`assets/gui/*.png`, terdaftar di `src/shared/Catalogs/UiAssetCatalog.luau`)
   - Sinkronisasi `CarCatalog.luau` & `Types.luau` untuk seluruh 13 mobil Stage-1 (4 Kelas)
-- [ ] **Phase 1: Core RC Physics, FPP/TPP, Shift-Lock, `ElementRegistry` & Watch HUD**
+- [ ] **Phase 1: Multi-Place Foundation, Core RC Physics, FPP/TPP, Shift-Lock, `ElementRegistry` & Watch HUD**
+  - Router `PlaceConfig` (`Hub` / `PvPArena` / `PvEFarming` + Studio single-place fallback)
   - Kendali mobil RC + penalti kerusakan 4 bagian (`Armor`, `Engine`, `Core`, `Tires`)
-  - Kamera FPP/TPP (`V`) + Shift-Lock target (`Shift`)
-  - Watch HUD bulat ringkas & clean di pojok kiri atas + hotbar skill bawah
-  - Fondasi `ElementRegistry` + **4 Elemen Starter** (*Fire*, *Water*, *Wind*, *Earth*) & reaksi arena dasar
-- [ ] **Phase 2: Sistem Slot, Gacha (Normal/Lucky Spin), Redeem Code, Sinergi Part & DataStore**
+  - Kamera FPP/TPP (`V`) + Shift-Lock target (`Shift`) + Watch HUD bulat ringkas di pojok kiri atas + hotbar skill bawah
+  - Fondasi `ElementRegistry` + **4 Elemen Starter** (*Fire*, *Water*, *Wind*, *Rock*) & reaksi arena dasar
+- [ ] **Phase 2: Hub Lobby Services (Shop, Garasi, Slot, Gacha, Redeem Code), Sinergi Part & Cross-Place DataStore**
   - Slot 1 gratis (pilih 1 dari 4 Starter), Slot 2 gratis via level/progresi, Slot 3+ via Robux Gamepass
   - Gacha Normal Spin (koin/misi) & Lucky Spin (level kelipatan 10, misi khusus, Robux DevProduct, Redeem Code) + kepatuhan `PolicyService`
-  - Kalkulator Rarity & Sinergi Part, Kelas 2 Advanced (*Lightning*, *Metal*, *Nature*, *Toxic*), Garasi, & *session-locked DataStore*
-- [ ] **Phase 3: PvE Mobil Aura Jahat (NPC), Level per Skill, Misi & Evolusi Elemen**
-  - NPC mobil aura jahat bertingkat + Boss NPC, sistem Misi/Daily Quest, EXP per skill, **Evolve Tier 2–3 (`Water → Ice`, dll.)**, & **Fusion**
-- [ ] **Phase 4: Mode PvP Casual, Ranked & Arena FFA (4–8 Pemain)**
-  - Match loop, matchmaking Ranked, & Arena FFA 4–8 pemain
-- [ ] **Phase 5: Kelas 3–4 (`Eclipse` & `Cosmic`), AFK Spot, Skin & Polish**
-  - `Shadow`, `Light`, `Gravity`, `Chrono`, `Void`, zona AFK server-validated, Robux monetisasi (`MarketplaceService`), skin jam/mobil, VFX/SFX, & aset 3D final
+  - Kalkulator Rarity & Sinergi Part (4 efek Combo konkret), Watch/Skill Rarity, Kelas 2 Advanced (*Lightning*, *Metal*, *Leaf*, *Toxic*), Garasi, & *session-locked DataStore* lintas-Place (`SaveAndRelease`)
+- [ ] **Phase 3: `PvEFarming` World (Zona Terkunci Level Tier 1–4), NPC Aura Jahat, Level per Skill, Misi & Evolusi**
+  - Portal Hub ↔ `PvEFarming` dengan 4 zona bertingkat level (`Lv.1+`, `Lv.10+`, `Lv.25+`, `Lv.50+`, validasi server) + NPC Minion/Elite/Boss/Apex Boss, Misi/Daily Quest, EXP per skill, **Evolve Tier 2–3 (`Water → Ice`, dll.)**, & **Fusion**
+- [ ] **Phase 4: `PvPArena` ReservedServer, `MemoryStoreService` Matchmaking, Ranked & Arena FFA (4–8 Pemain)**
+  - Antrean lintas-server Hub via `MemoryStoreService` → teleport `ReservedServer` arena (8 titik `LaunchSpawn`), matchmaking Ranked, & Arena FFA 4–8 pemain
+- [ ] **Phase 5: Kelas 3–4 (`Eclipse` & `Cosmic`), AFK Spot di Hub, Skin & Polish**
+  - `Shadow`, `Light`, `Gravity`, `Chrono`, `Void`, zona AFK server-validated di Hub Lobby, Robux monetisasi (`MarketplaceService`), skin jam/mobil, VFX/SFX, & aset 3D final
 
 ---
 

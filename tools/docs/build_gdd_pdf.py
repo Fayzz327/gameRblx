@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """
-Generate a clean, asset-free 6-page Game Design & Planning Summary PDF (A4)
+Generate a clean, asset-free 7-page Game Design & Planning Summary PDF (A4)
 for gameRblx (Watch Car Battle PvP) using styled HTML/CSS/SVG + Headless Chrome.
 
 Covers purely the core game planning:
   1. Visi, Konsep Watch Car, Gameplay Inti, Kamera (FPP/TPP, Shift-Lock) & Watch HUD
-  2. Sistem Kerusakan 4 Bagian & Sistem 4 Kelas Elemen + Rarity Mobil (13 Elemen)
+  2. Sistem Kerusakan 4 Bagian & Sistem 4 Kelas Elemen + Rarity Mobil (13 Elemen: Rock & Leaf)
   3. Sistem Combine Elemen (13 Fusion Hybrid & 6 Reaction Live) + Evolusi 3 Tier (Water -> Ice)
-  4. Rarity, Mekanisme 4 Part Modular, Penyesuaian Visual/Gameplay & Formula Balance Sinergi
+  4. Rarity, Mekanisme 4 Part Modular, Penyesuaian Visual/Gameplay, Watch/Skill Rarity & 4 Combo
   5. Sistem Slot Elemen, Gacha (Normal Spin & Lucky Spin), Pity, Redeem Code & Policy Roblox
-  6. Mode Permainan (PvP, Ranked, FFA 4-8), PvE NPC Aura Jahat, AFK Spot, Tantangan & Roadmap
+  6. Arsitektur Server Multi-Place (Hub, PvP Arena, PvE Farming Tier 1-4) & 5 Mode Permainan
+  7. Tantangan Teknis, Keamanan Lintas-Server & Tahapan Pengembangan (Roadmap Phase 1 -> Phase 5)
 
 Output:
   docs/gameRblx_Game_Design_Summary.pdf
@@ -520,9 +521,9 @@ def build_html():
     <div class="cover-title"><span>gameRblx</span> &mdash; Watch Car Battle PvP</div>
     <div class="cover-sub">
       Rangkuman konsep &amp; perencanaan mekanik game Roblox pertarungan mobil modifikasi yang dikendalikan melalui
-      <strong>Jam Tangan (Watch Car)</strong>: sistem gameplay FPP/TPP &amp; Shift-Lock, Watch HUD ringkas, 4 Kelas &amp; Rarity Elemen
-      (<code>Water &rarr; Evolve: Ice</code>), Combine &amp; Evolve, mekanisme sinergi 4 Part Modular, sistem Slot &amp; Gacha,
-      PvE NPC Aura Jahat, mode kompetitif, serta AFK Spot.
+      <strong>Jam Tangan (Watch Car)</strong>: kamera FPP/TPP &amp; Shift-Lock, Watch HUD ringkas, 4 Kelas Elemen
+      (<code>Water &rarr; Evolve: Ice</code>), Combine &amp; Evolve, sinergi 4 Part Modular, Slot &amp; Gacha,
+      serta arsitektur server <strong>Multi-Place</strong> (Hub Lobby, PvP Arena, &amp; PvE Farming bertingkat level).
     </div>
     <div class="cover-meta">
       <div><strong>Platform:</strong> Roblox (PC &amp; Mobile)</div>
@@ -709,10 +710,10 @@ def build_html():
         <td><code>Wind &rarr; Cyclone &rarr; Skybreaker</code></td>
       </tr>
       <tr>
-        <td><strong>Batu (Earth)</strong></td>
+        <td><strong>Batu (Rock)</strong></td>
         <td><em>Submerge</em></td>
         <td>Menyelam bawah tanah (kebal serangan darat, anti-<em>void</em>), muncul meledak (<em>Knockup</em>).</td>
-        <td><code>Earth &rarr; Obsidian/Crystal &rarr; Tectonic</code></td>
+        <td><code>Rock &rarr; Obsidian/Crystal &rarr; Tectonic</code></td>
       </tr>
     </tbody>
   </table>
@@ -738,7 +739,7 @@ def build_html():
         <td>Mode baja berat: tahan knockback + bonus damage tabrakan (<em>ramming</em>) keras.</td>
       </tr>
       <tr>
-        <td><strong>Alam (Nature)</strong></td>
+        <td><strong>Daun (Leaf)</strong></td>
         <td><em>Thorn Dash</em></td>
         <td>Menebar akar berduri (<em>Root / Slow</em>) sambil memulihkan tipis HP / kondisi part mobil.</td>
       </tr>
@@ -808,7 +809,7 @@ def build_html():
 
   <div class="page-footer">
     <span>gameRblx &mdash; Rangkuman Perencanaan Game (GDD Inti)</span>
-    <span class="page-num">Halaman 2 / 6</span>
+    <span class="page-num">Halaman 2 / 7</span>
   </div>
 </section>
 
@@ -837,11 +838,11 @@ def build_html():
         <tr><th style="width:40%;">Kombinasi Elemen</th><th>Elemen Hybrid &amp; Dampak Gameplay</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>Fire + Earth</code></td><td><strong>Magma</strong> &mdash; menyelam bawah tanah + meninggalkan kolam lava cair</td></tr>
+        <tr><td><code>Fire + Rock</code></td><td><strong>Magma</strong> &mdash; menyelam bawah tanah + meninggalkan kolam lava cair</td></tr>
         <tr><td><code>Ice + Wind</code></td><td><strong>Blizzard</strong> &mdash; terbang sambil menyebar badai es licin</td></tr>
         <tr><td><code>Fire + Wind</code></td><td><strong>Plasma / Solar</strong> &mdash; boost super cepat berapi + tembakan energi panas</td></tr>
         <tr><td><code>Lightning + Metal</code></td><td><strong>Electromagnet</strong> &mdash; tarikan magnet kuat + setrum area</td></tr>
-        <tr><td><code>Water + Earth</code></td><td><strong>Quicksand</strong> &mdash; zona lumpur pengunci gerak &amp; menghambat drift</td></tr>
+        <tr><td><code>Water + Rock</code></td><td><strong>Quicksand</strong> &mdash; zona lumpur pengunci gerak &amp; menghambat drift</td></tr>
         <tr><td><code>Ice + Lightning</code></td><td><strong>Superconductor</strong> &mdash; drift sangat cepat + efek <em>Stun</em> singkat</td></tr>
         <tr><td><code>Toxic + Wind</code></td><td><strong>Venom Mist</strong> &mdash; awan racun luas yang bergerak menyapu arena</td></tr>
       </tbody>
@@ -851,7 +852,7 @@ def build_html():
         <tr><th style="width:40%;">Kombinasi Elemen</th><th>Elemen Hybrid &amp; Dampak Gameplay</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>Toxic + Nature</code></td><td><strong>Blightthorn</strong> &mdash; akar berduri beracun (DoT + <em>Root</em>)</td></tr>
+        <tr><td><code>Toxic + Leaf</code></td><td><strong>Blightthorn</strong> &mdash; akar berduri beracun (DoT + <em>Root</em>)</td></tr>
         <tr><td><code>Fire + Shadow</code></td><td><strong>Darkflame</strong> &mdash; api gelap yang menghambat pemulihan <em>Core</em>/CD</td></tr>
         <tr><td><code>Gravity + Void</code></td><td><strong>Event Horizon</strong> &mdash; tarikan vakum gravitasi + ledakan dimensi</td></tr>
         <tr><td><code>Void + Light</code></td><td><strong>Flash Warp</strong> &mdash; teleport instan + ledakan cahaya menyilaukan</td></tr>
@@ -880,7 +881,7 @@ def build_html():
       <tr><td><code>Fire + Wind</code></td><td><strong>Firestorm</strong></td><td>Memperluas ukuran zona api &amp; mendorong kobaran ke arah lawan.</td></tr>
       <tr><td><code>Fire + Water</code></td><td><strong>Steam Cloud</strong></td><td>Menciptakan kabut uap tebal yang memutus jarak pandang &amp; <em>Shift-Lock</em>.</td></tr>
       <tr><td><code>Fire + Toxic</code></td><td><strong>Toxic Blast</strong></td><td>Memicu ledakan gas beracun instan dengan burst damage area.</td></tr>
-      <tr><td><code>Nature + Water</code></td><td><strong>Overgrowth</strong></td><td>Memperbesar jebakan akar berduri &amp; memperpanjang durasi <em>Root</em>.</td></tr>
+      <tr><td><code>Leaf + Water</code></td><td><strong>Overgrowth</strong></td><td>Memperbesar jebakan akar berduri &amp; memperpanjang durasi <em>Root</em>.</td></tr>
     </tbody>
   </table>
 
@@ -907,7 +908,7 @@ def build_html():
     <div class="card">
       <h3>Syarat Membuka Evolusi</h3>
       <ul>
-        <li><strong>Level Skill Elemen:</strong> Mencapai syarat level tertentu lewat EXP skill hasil mengalahkan <strong>NPC Mobil Aura Jahat</strong>.</li>
+        <li><strong>Level Skill Elemen:</strong> Mencapai syarat level tertentu lewat EXP skill hasil mengalahkan <strong>NPC Mobil Aura Jahat</strong> di PvE Farming World.</li>
         <li><strong>Evolution Core / Essence:</strong> Didapat dari drop <strong>Boss NPC PvE</strong>, hadiah <strong>Ranked</strong>, atau drop langka <strong>AFK Spot</strong>.</li>
       </ul>
     </div>
@@ -922,7 +923,7 @@ def build_html():
 
   <div class="page-footer">
     <span>gameRblx &mdash; Rangkuman Perencanaan Game (GDD Inti)</span>
-    <span class="page-num">Halaman 3 / 6</span>
+    <span class="page-num">Halaman 3 / 7</span>
   </div>
 </section>
 
@@ -988,18 +989,21 @@ def build_html():
     <div class="card">
       <h3>Penyesuaian Gameplay (Sinergi Tag + Elemen)</h3>
       <ul>
-        <li><strong>Elemen Bawaan Tetap Dominan:</strong> Mengganti part <em>tidak menghapus</em> karakter elemen mobil (misal es tetap licin saat slide, api tetap membakar minyak, angin tetap terbang sementara).</li>
-        <li><strong>Sinergi Tag Part:</strong> Setiap part memiliki tag gaya main (<code>Drift</code>, <code>Heavy</code>, <code>Burst</code>, <code>Balanced</code>) dan tag kecocokan elemen.</li>
-        <li><strong>Full Synergy (<code>&times;1.30</code> + Efek Combo):</strong> Bila 4 part saling cocok tag-nya &amp; selaras dengan elemen mobil, muncul bonus power hingga <strong>+30%</strong> plus <strong>Efek Combo Unik</strong> (misal: <em>Drift</em> + <em>Ice</em> memperpanjang durasi jejak licin &amp; isi gauge Ultimate lebih cepat).</li>
-        <li><strong>Neutral (<code>&times;1.00</code>) vs Conflict (<code>&times;0.85</code>):</strong> Memasang part bertabrakan (misal <em>Heavy</em> berat dicampur <em>Drift</em> ringan tanpa arah) memicu penalti <strong>&minus;15%</strong> dan gagal mengaktifkan combo.</li>
+        <li><strong>Elemen Bawaan Tetap Dominan:</strong> Mengganti part <em>tidak menghapus</em> karakter elemen mobil (es tetap licin, api membakar minyak, angin terbang sementara, batu masuk tanah).</li>
+        <li><strong>Full Synergy (<code>&times;1.30</code>) &amp; 4 Efek Combo Konkret:</strong>
+          <br>&bull; <code>DriftFlow</code> (<code>&ge;3 Drift</code>): drift stabil + isi Ultimate <strong>+18%</strong>.
+          <br>&bull; <code>HeavyJuggernaut</code> (<code>&ge;3 Heavy</code>): knockback ramming <strong>+20%</strong>.
+          <br>&bull; <code>BurstOverdrive</code> (<code>&ge;3 Burst</code>): regen Boost <strong>+15%</strong> + bonus burst.
+          <br>&bull; <code>ElementalResonance</code> (<code>&ge;2</code> tag elemen sama): durasi zona <strong>+20%</strong>.</li>
+        <li><strong>Neutral (<code>&times;1.00</code>) vs Conflict (<code>&times;0.85</code>):</strong> Tag bertabrakan kena penalti <strong>&minus;15%</strong> tanpa efek combo.</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Penyesuaian Visual (Bentuk Berubah, Warna Menyatu)</h3>
+      <h3>Penyesuaian Visual, Rarity Watch &amp; Skill</h3>
       <ul>
-        <li><strong>Bentuk Fisik Mengikuti Part:</strong> Saat part dinaikkan rarity-nya (misal <em>Common &rarr; Rare &rarr; Epic &rarr; Legendary</em>), <strong>bentuk fisik modul pada mobil ikut berubah</strong> (bumper jadi bertanduk/prisma, knalpot jadi V8/turbin jet, roda jadi bersirip/hover).</li>
-        <li><strong>Adaptive Element Tint:</strong> Warna cahaya energi/neon pada part otomatis <strong>menyesuaikan elemen bawaan mobil</strong> agar tampilan tetap harmonis (tidak belang saat mencampur part dari berbagai rarity).</li>
-        <li><strong>Opsi Override Skin:</strong> Sistem <em>Skin</em> (mobil &amp; jam tangan) tetap bisa menimpa palet warna kosmetik tanpa mengubah stat tempur.</li>
+        <li><strong>Visual Modular (<em>Adaptive Element Tint</em>):</strong> Bentuk fisik berubah mengikuti part yang dipasang (Common &rarr; Legendary), namun warna energi/neon otomatis menyatu dengan elemen bawaan mobil (bisa di-override lewat Skin).</li>
+        <li><strong>Rarity Jam Tangan (<em>Watch</em>):</strong> Mengubah desain/warna bezel HUD + bonus utilitas ringan (<em>capped</em>): <code>Uncommon</code> (+5% MaxBoost) &rarr; <code>Epic</code> (+10% MaxBoost, +8% UltCharge, buka Fusion) &rarr; <code>Legendary</code> (+12% MaxBoost, +10% UltCharge, Summon lebih cepat).</li>
+        <li><strong>Rarity Skill vs Level Skill:</strong> Rarity membedakan variasi efek taktis; <strong>Level Skill</strong> (dari PvE NPC) menaikkan <em>scaling</em> terukur (<em>capped</em> di Ranked).</li>
       </ul>
     </div>
   </div>
@@ -1046,7 +1050,7 @@ def build_html():
 
   <div class="page-footer">
     <span>gameRblx &mdash; Rangkuman Perencanaan Game (GDD Inti)</span>
-    <span class="page-num">Halaman 4 / 6</span>
+    <span class="page-num">Halaman 4 / 7</span>
   </div>
 </section>
 
@@ -1062,13 +1066,13 @@ def build_html():
 
   <h2 class="sub-title" style="margin-top:3px;"><span class="dot" style="background:#0EA5E9;"></span>A. Mekanisme Slot Penyimpanan Elemen</h2>
   <p style="font-size:8pt; color:#334155; margin-bottom:6px;">
-    Pemain tidak langsung memiliki seluruh elemen, melainkan menyimpan elemen aktif di dalam <strong>Slot</strong> yang bisa ditukar atau diganti lewat Gacha:
+    Pemain tidak langsung memiliki seluruh elemen, melainkan menyimpan elemen aktif di dalam <strong>Slot</strong> yang bisa ditukar atau diganti lewat Gacha di <strong>Hub Lobby</strong>:
   </p>
   <div class="loop-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 9px;">
     <div class="loop-step" style="border-top: 3.5px solid #10B981;">
       <div class="loop-num">SLOT 1 &bull; GRATIS AWAL</div>
       <h3>Pilih 1 dari 4 Starter</h3>
-      <p>Saat pertama kali masuk game, pemain bebas memilih 1 elemen Starter (<strong>Api, Air, Angin, atau Batu</strong>). Isi slot bisa diganti elemen baru kapan saja lewat Gacha.</p>
+      <p>Saat pertama kali masuk game, pemain bebas memilih 1 elemen Starter (<strong>Fire, Water, Wind, atau Rock</strong>). Isi slot bisa diganti elemen baru kapan saja lewat Gacha.</p>
     </div>
     <div class="loop-step" style="border-top: 3.5px solid #0284C7;">
       <div class="loop-num">SLOT 2 &bull; GRATIS PROGRESI</div>
@@ -1159,101 +1163,217 @@ def build_html():
 
   <div class="page-footer">
     <span>gameRblx &mdash; Rangkuman Perencanaan Game (GDD Inti)</span>
-    <span class="page-num">Halaman 5 / 6</span>
+    <span class="page-num">Halaman 5 / 7</span>
   </div>
 </section>
 
-<!-- ===================== PAGE 6: MODE PERMAINAN, PVE NPC, AFK SPOT, TANTANGAN & ROADMAP ===================== -->
-<section class="page">
+<!-- ===================== PAGE 6: ARSITEKTUR SERVER MULTI-PLACE & MODE PERMAINAN ===================== -->
+<section class="page dense">
   <div class="page-header">
     <span class="brand">gameRblx &bull; Watch Car PvP</span>
-    <span>Bagian 6 &mdash; Mode Permainan, PvE, AFK Spot, Tantangan &amp; Roadmap</span>
+    <span>Bagian 6 &mdash; Arsitektur Server Multi-Place &amp; Mode Permainan</span>
   </div>
 
-  <div class="sec-tag">08 &bull; Mode Permainan &amp; Sistem Progresi</div>
-  <h1 class="sec-title">Mode PvP/FFA, PvE Mobil Aura Jahat (Level Skill) &amp; AFK Spot</h1>
+  <div class="sec-tag">08 &bull; Arsitektur Server Roblox (Multi-Place Experience)</div>
+  <h1 class="sec-title">Pembagian Map &amp; Server: Hub Lobby, PvP Arena &amp; PvE Farming Bertingkat</h1>
 
-  <table class="compact" style="margin-bottom: 8px;">
+  <p style="font-size:7.7pt; color:#334155; margin-bottom:5px;">
+    Seperti game Roblox modern, satu <em>Experience</em> dipecah menjadi <strong>3 Sub-Place terhubung</strong> memakai satu codebase bersama (router <code>ServerRole</code>),
+    agar Hub ramai tanpa lag, arena PvP berjalan adil di server terisolasi, dan peta PvE Farming bisa diperluas per tingkat level:
+  </p>
+
+  <div class="loop-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 6px; gap: 7px;">
+    <div class="loop-step" style="border-top: 3px solid #10B981; padding: 6.5px 8px;">
+      <div class="loop-num">PLACE 1 &bull; HUB / MAIN LOBBY</div>
+      <h3>Safe Zone Awal &amp; Pusat Aktivitas</h3>
+      <p>Titik masuk awal: Toko Gear/Part, Gacha (Normal/Lucky), Redeem Code, Garasi &amp; Fusion/Evolve Lab, Papan Misi, <strong>AFK Spot</strong>, serta Portal/Menu pindah ke PvP atau PvE Farming.</p>
+    </div>
+    <div class="loop-step" style="border-top: 3px solid #0284C7; padding: 6.5px 8px;">
+      <div class="loop-num">PLACE 2 &bull; PVP BATTLE ARENA</div>
+      <h3>Match Terisolasi (ReservedServer)</h3>
+      <p>Antrean lintas-server Hub via <code>MemoryStoreService</code> &rarr; teleport ke <code>ReservedServer</code> khusus untuk PvP Casual, Ranked, &amp; FFA (4&ndash;8 pemain, 8 titik launch). Selesai match kembali ke Hub.</p>
+    </div>
+    <div class="loop-step" style="border-top: 3px solid #EA580C; padding: 6.5px 8px;">
+      <div class="loop-num">PLACE 3 &bull; PVE FARMING WORLD</div>
+      <h3>Zona Berburu NPC Bertingkat Level</h3>
+      <p>Peta khusus berburu NPC Mobil Aura Jahat untuk menaikkan Level Akun &amp; Level per Skill. Dibagi menjadi <strong>4 Tingkatan Zona</strong> yang terbuka otomatis sesuai syarat <code>AccountLevel</code>.</p>
+    </div>
+  </div>
+
+  <h2 class="sub-title"><span class="dot" style="background:#EA580C;"></span>A. Tingkatan Zona PvE Farming (Terkunci Level Akun &mdash; Validasi Server)</h2>
+  <table class="compact" style="margin-bottom: 5px;">
     <thead>
       <tr>
-        <th style="width:21%;">Mode / Aktivitas</th>
-        <th style="width:45%;">Cara Bermain &amp; Mekanik</th>
-        <th style="width:34%;">Hadiah &amp; Peran dalam Progresi</th>
+        <th style="width:15%;">Tingkatan Zona</th>
+        <th style="width:11%;">Syarat Level</th>
+        <th style="width:20%;">Nama Area</th>
+        <th style="width:25%;">Tipe NPC Mobil Aura Jahat</th>
+        <th style="width:29%;">Fokus Drop &amp; Progresi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Tier 1 &bull; Pemula</strong></td>
+        <td><code>Lv. 1+</code></td>
+        <td><em>Street Outskirts</em></td>
+        <td>Minion Aura Jahat (Lv.1&ndash;9), pola serangan lurus &amp; ramming dasar</td>
+        <td>Koin awal, EXP Akun &amp; Skill Lv.1&ndash;10, drop Part <strong>Common&ndash;Uncommon</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Tier 2 &bull; Menengah</strong></td>
+        <td><code>Lv. 10+</code></td>
+        <td><em>Neon Industrial</em></td>
+        <td>Elite + Mini-Boss (Lv.10&ndash;24), mulai memakai hazard elemen dasar</td>
+        <td>EXP Skill menengah, Part <strong>Uncommon&ndash;Rare</strong>, <em>Evolution Shard</em></td>
+      </tr>
+      <tr>
+        <td><strong>Tier 3 &bull; Lanjutan</strong></td>
+        <td><code>Lv. 25+</code></td>
+        <td><em>Corrupted Highway</em></td>
+        <td>Elite Elemental + Boss (Lv.25&ndash;49), serangan area &amp; reaksi elemen</td>
+        <td>EXP tinggi, Part <strong>Rare&ndash;Epic</strong>, <em>Evolution Core</em>, material Fusion</td>
+      </tr>
+      <tr>
+        <td><strong>Tier 4 &bull; Endgame</strong></td>
+        <td><code>Lv. 50+</code></td>
+        <td><em>Abyssal Citadel</em></td>
+        <td>Apex Boss Eclipse/Cosmic (Lv.50+), mekanik fase multi-tahap</td>
+        <td>EXP masif, peluang Part <strong>Legendary</strong>, Core langka, &amp; misi Lucky Spin</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top:0; margin-bottom: 6px; padding: 5.5px 9px; font-size: 7.45pt;">
+    <strong>Keamanan Gerbang Level &amp; Studio Fallback:</strong> Syarat <code>AccountLevel &ge; MinLevel</code> divalidasi di server Hub (saat pilih portal) <strong>dan</strong> dicek ulang di server PvE tujuan (anti-bypass teleport). Untuk pengembangan lokal di Roblox Studio, mode <em>single-place fallback</em> memungkinkan seluruh fitur dites tanpa pindah Place.
+  </div>
+
+  <div class="sec-tag">09 &bull; Mode Permainan &amp; Aktivitas Utama</div>
+  <h2 class="sub-title" style="margin-top:1px;"><span class="dot" style="background:#0284C7;"></span>B. Ringkasan 5 Mode Permainan &amp; Perannya dalam Progresi</h2>
+
+  <table class="compact" style="margin-bottom: 0;">
+    <thead>
+      <tr>
+        <th style="width:19%;">Mode / Aktivitas</th>
+        <th style="width:15%;">Lokasi Server</th>
+        <th style="width:37%;">Cara Bermain &amp; Mekanik Inti</th>
+        <th style="width:29%;">Hadiah &amp; Peran Progresi</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td><strong>1. PvP Casual</strong><br><em>(Duel 1v1 / 2v2)</em></td>
-        <td>Pertandingan cepat tanpa tekanan peringkat untuk menguji build sinergi part, latihan Shift-Lock, &amp; kombo reaksi tim.</td>
-        <td>Koin Normal Spin, progres misi harian, EXP Akun &amp; EXP Skill.</td>
+        <td><code>PvPArena</code></td>
+        <td>Duel cepat tanpa tekanan peringkat untuk menguji sinergi part, latihan Shift-Lock, &amp; kombo reaksi tim.</td>
+        <td>Koin Normal Spin, misi harian, EXP Akun &amp; EXP Skill.</td>
       </tr>
       <tr>
         <td><strong>2. PvP Ranked</strong><br><em>(Kompetitif)</em></td>
-        <td>Matchmaking seimbang berbasis rating/tier; seluruh aturan balance (<em>capped evolve</em>, <em>telegraph</em> teleport) berlaku ketat.</td>
-        <td>Naik tier peringkat, leaderboard musiman, gelar/skin, &amp; <em>Evolution Core</em>.</td>
+        <td><code>PvPArena</code></td>
+        <td>Matchmaking seimbang berbasis rating; aturan <em>capped evolve</em>, <em>capped watch/skill</em>, &amp; telegraph berlaku ketat.</td>
+        <td>Tier peringkat, leaderboard musiman, gelar/skin, &amp; <em>Evolution Core</em>.</td>
       </tr>
       <tr>
         <td><strong>3. Arena FFA</strong><br><em>(4&ndash;8 Pemain)</em></td>
-        <td>Pertarungan bebas multi-pemain di arena besar berfitur boost pad, ramp, &amp; orb; pemenang adalah <em>last car standing</em> / skor eliminasi tertinggi.</td>
+        <td><code>PvPArena</code></td>
+        <td>Pertarungan bebas multi-pemain dengan <strong>8 titik launch</strong>, boost pad, ramp, &amp; orb; menang via <em>last car standing</em> / skor tertinggi.</td>
         <td>Hadiah koin tinggi, interaksi reaksi elemen massal, &amp; misi FFA.</td>
       </tr>
       <tr>
-        <td><strong>4. PvE: Mobil Aura Jahat (NPC)</strong></td>
-        <td>Berburu NPC mobil beraura jahat bertingkat (<strong>Minion &rarr; Elite &rarr; Boss</strong>) dengan level kekuatan, pola serangan, &amp; skala EXP berbeda-beda.</td>
-        <td>Sumber utama <strong>Level per Skill</strong> (syarat Evolve), EXP Akun (buka Slot 2 &amp; Lucky Spin Lv.10+), koin, &amp; drop Part/Evolution Core.</td>
+        <td><strong>4. PvE: Mobil Aura Jahat</strong></td>
+        <td><code>PvEFarming</code><br>(Tier 1&ndash;4)</td>
+        <td>Berburu NPC bertingkat (<strong>Minion &rarr; Elite &rarr; Boss &rarr; Apex Boss</strong>) sesuai level zona yang terbuka.</td>
+        <td>Sumber utama <strong>Level per Skill</strong> (syarat Evolve), EXP Akun (Slot 2 &amp; Lv.10+), koin, &amp; drop Part/Core.</td>
       </tr>
       <tr>
-        <td><strong>5. AFK Spot</strong><br><em>(Zona Istirahat Lobby)</em></td>
-        <td>Zona khusus di lobby (validasi posisi di server) yang melakukan roll hadiah berkala otomatis selama pemain berada di dalam zona.</td>
-        <td>Peluang mendapatkan koin berkala, material evolusi, &amp; item/part langka secara pasif tanpa <em>exploit</em>.</td>
+        <td><strong>5. AFK Spot</strong><br><em>(Zona Istirahat)</em></td>
+        <td><code>Hub</code> Lobby</td>
+        <td>Zona khusus tervalidasi posisi di server Hub; melakukan roll hadiah berkala otomatis selama pemain berada di zona.</td>
+        <td>Koin berkala, material evolusi, &amp; peluang item/part langka pasif anti-exploit.</td>
       </tr>
     </tbody>
   </table>
 
-  <div class="sec-tag">09 &bull; Analisis Tantangan Pembuatan &amp; Solusi Desain</div>
-  <h2 class="sub-title" style="margin-top:2px;"><span class="dot" style="background:#EF4444;"></span>Tantangan Teknis Utama di Roblox &amp; Rencana Mitigasinya</h2>
+  <div class="page-footer">
+    <span>gameRblx &mdash; Rangkuman Perencanaan Game (GDD Inti)</span>
+    <span class="page-num">Halaman 6 / 7</span>
+  </div>
+</section>
+
+<!-- ===================== PAGE 7: TANTANGAN TEKNIS, KEAMANAN LINTAS-SERVER & ROADMAP ===================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="brand">gameRblx &bull; Watch Car PvP</span>
+    <span>Bagian 7 &mdash; Tantangan Teknis, Keamanan &amp; Roadmap</span>
+  </div>
+
+  <div class="sec-tag">10 &bull; Analisis Tantangan Pembuatan &amp; Solusi Desain</div>
+  <h1 class="sec-title">Tantangan Teknis Roblox, Keamanan Lintas-Server &amp; Mitigasi</h1>
+
   <div class="grid-2" style="margin-bottom: 8px;">
     <div class="card">
+      <h3>1. Fisika Mobil RC &amp; Kontrol PC / Mobile</h3>
       <ul>
-        <li><strong>Fisika Mobil RC Responsif:</strong> Roda bawaan Roblox sering memantul/terbalik saat kecepatan tinggi &rarr; solusi memakai <em>custom raycast suspension</em> + <code>LinearVelocity</code> + <em>auto-upright</em> agar terasa lincah seperti balap arcade.</li>
-        <li><strong>Kontrol Nyaman di PC &amp; Mobile:</strong> Watch HUD dibuat ringkas di pojok kiri atas agar jempol layar sentuh bebas mengakses tombol FPP/TPP, Shift-Lock, Dodge, &amp; Hotbar Skill.</li>
+        <li><strong>Suspensi Raycast Stabil:</strong> Roda fisika standar Roblox rawan memantul/terbalik saat kecepatan tinggi &rarr; solusi memakai <em>custom raycast suspension</em> + <code>LinearVelocity</code> + <em>auto-upright</em> agar lincah dan responsif seperti balap arcade.</li>
+        <li><strong>Ergonomi Multi-Perangkat:</strong> Watch HUD ringkas di pojok kiri atas menjaga ruang pandang dan area jempol layar sentuh untuk tombol FPP/TPP, Shift-Lock, Elemental Dodge, &amp; Hotbar Skill.</li>
       </ul>
     </div>
     <div class="card">
+      <h3>2. Anti-Exploit Skill &amp; Gerbang Level PvE</h3>
       <ul>
-        <li><strong>Anti-Exploit Skill Khusus:</strong> Gerak bawah tanah (<em>Earth Submerge</em>), terbang (<em>Wind</em>), &amp; teleport (<em>Void/Chrono</em>) wajib dibatasi ketinggian/jarak + <em>raycast</em> halangan di server agar tidak tembus tembok atau jatuh ke <em>void</em>.</li>
-        <li><strong>Keamanan Data &amp; Ekonomi:</strong> Penyimpanan Slot, Level Skill, Inventory Part, Gacha Pity, &amp; Redeem Code memakai <em>session-locked DataStore</em> + validasi penuh di server.</li>
+        <li><strong>Validasi Pergerakan Khusus:</strong> <em>Rock Submerge</em>, <em>Wind Flight</em>, dan <em>Void/Chrono Teleport</em> dibatasi jarak/durasi + dicek via <em>raycast</em> halangan di server agar tidak menembus tembok atau jatuh ke <em>void</em>.</li>
+        <li><strong>Otoritas Server Penuh:</strong> Damage, cooldown, roll Gacha, Redeem Code, reward AFK Spot, serta syarat <code>AccountLevel &ge; MinLevel</code> zona PvE divalidasi 100% di server.</li>
       </ul>
     </div>
   </div>
 
-  <div class="sec-tag">10 &bull; Tahapan Pengembangan (Roadmap Implementasi)</div>
+  <div class="grid-2" style="margin-bottom: 10px;">
+    <div class="card">
+      <h3>3. Keamanan Data Lintas-Place (Anti-Duplikasi)</h3>
+      <ul>
+        <li><strong>Session-Locked DataStore:</strong> Penyimpanan Slot Elemen, Level Skill, Inventory Part, Pity, &amp; Redeem Code memakai <em>ProfileStore / session locking</em>.</li>
+        <li><strong>Save &amp; Release Sebelum Teleport:</strong> Saat pemain berpindah antara <code>Hub</code>, <code>PvPArena</code>, &amp; <code>PvEFarming</code>, server wajib menyimpan dan melepas kunci sesi sebelum <code>TeleportAsync</code>, serta <em>tidak pernah mempercayai</em> <code>TeleportData</code> untuk koin, level, atau item.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>4. Matchmaking Lintas-Server &amp; Kepatuhan Policy</h3>
+      <ul>
+        <li><strong>Antrean PvP Terpadu:</strong> Pemain dari berbagai server <code>Hub</code> dipertemukan lewat antrean <code>MemoryStoreService</code> lalu dikirim ke <code>ReservedServer</code> arena baru agar setiap match bersih dan adil.</li>
+        <li><strong>Kepatuhan Roblox Policy:</strong> Pengecekan <code>PolicyService</code> otomatis menyembunyikan pembelian Lucky Spin berbayar di wilayah terbatas sembari mempertahankan seluruh jalur gratis.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec-tag">11 &bull; Tahapan Pengembangan (Roadmap Implementasi)</div>
   <h2 class="sub-title" style="margin-top:2px;"><span class="dot" style="background:#0284C7;"></span>Urutan Pembangunan Fitur (Phase 1 &rarr; Phase 5)</h2>
 
   <div class="phase-box">
-    <div class="phase-head"><strong>Phase 1 &mdash; Pondasi Gameplay Inti, Kamera, Watch HUD &amp; 4 Elemen Starter</strong><span class="pill p-adv">FONDASI</span></div>
-    <div class="phase-body">Kendali mobil RC kustom, kamera FPP/TPP (<code>V</code>), Shift-Lock (<code>Shift</code>), Watch HUD pojok kiri atas, kerusakan 4 bagian mobil, serta 4 elemen Starter (Api, Air, Angin, Batu) &amp; reaksi arena dasar.</div>
+    <div class="phase-head"><strong>Phase 1 &mdash; Pondasi Gameplay Inti, Router ServerRole, Watch HUD &amp; 4 Elemen Starter</strong><span class="pill p-starter">FONDASI</span></div>
+    <div class="phase-body">Router <code>PlaceConfig</code> (<code>Hub</code> / <code>PvPArena</code> / <code>PvEFarming</code> + Studio fallback), kendali mobil RC raycast, kamera FPP/TPP (<code>V</code>), Shift-Lock (<code>Shift</code>), Watch HUD pojok kiri atas, kerusakan 4 bagian mobil, serta 4 elemen Starter (<strong>Fire, Water, Wind, Rock</strong>) &amp; reaksi arena dasar.</div>
   </div>
   <div class="phase-box">
-    <div class="phase-head"><strong>Phase 2 &mdash; Sistem Slot, Gacha (Normal/Lucky), Redeem Code, Sinergi Part &amp; DataStore</strong><span class="pill p-adv">EKONOMI &amp; BUILD</span></div>
-    <div class="phase-body">Penyimpanan data akun, Slot 1&ndash;2 gratis + ekspansi Robux, UI Gacha transparan + cek <code>PolicyService</code>, Garasi + kalkulator sinergi part, bonus Lucky Spin kelipatan level 10, &amp; 4 elemen Kelas 2 (Advanced).</div>
+    <div class="phase-head"><strong>Phase 2 &mdash; Hub Lobby Services: Slot, Gacha, Toko Gear, Redeem Code, Sinergi Part &amp; DataStore</strong><span class="pill p-adv">EKONOMI &amp; HUB</span></div>
+    <div class="phase-body">Session-locked <code>ProfileStore</code> lintas-Place, Toko Gear/Part, Slot 1&ndash;2 gratis + ekspansi Robux, UI Gacha transparan + <code>PolicyService</code>, Redeem Code, Garasi + 4 efek Combo (<code>DriftFlow</code>, <code>HeavyJuggernaut</code>, <code>BurstOverdrive</code>, <code>ElementalResonance</code>), Watch/Skill Rarity, &amp; 4 elemen Kelas 2 Advanced (<strong>Lightning, Metal, Leaf, Toxic</strong>).</div>
   </div>
   <div class="phase-box">
-    <div class="phase-head"><strong>Phase 3 &mdash; PvE Mobil Aura Jahat (NPC), Level per Skill, Misi, Evolusi &amp; Fusion</strong><span class="pill p-adv">PROGRESI</span></div>
-    <div class="phase-body">AI NPC bertingkat (Minion/Elite/Boss), sistem Misi/Daily Quest, sistem EXP &amp; Level per Skill, Evolusi 3 Tier (termasuk <code>Water &rarr; Ice</code>), serta sistem Fusion 13 elemen Hybrid.</div>
+    <div class="phase-head"><strong>Phase 3 &mdash; PvE Farming World (Tier 1&ndash;4 Terkunci Level), NPC Aura Jahat, Level Skill, Evolve &amp; Fusion</strong><span class="pill p-adv">PROGRESI PVE</span></div>
+    <div class="phase-body">Portal Hub &rarr; <code>PvEFarming</code> dengan validasi level 4 zona (<code>Lv.1+</code>, <code>Lv.10+</code>, <code>Lv.25+</code>, <code>Lv.50+</code>), AI NPC Minion/Elite/Boss/Apex Boss, Misi Harian &amp; Khusus, EXP &amp; Level per Skill, Evolusi 3 Tier (<code>Water &rarr; Ice</code>), serta Fusion 13 elemen Hybrid.</div>
   </div>
   <div class="phase-box">
-    <div class="phase-head"><strong>Phase 4 &mdash; Mode PvP Casual, Ranked &amp; Arena FFA (4&ndash;8 Pemain)</strong><span class="pill p-adv">KOMPETITIF</span></div>
-    <div class="phase-body">Siklus match lobby&ndash;countdown&ndash;battle&ndash;intermission, sistem matchmaking &amp; rating Ranked, mode FFA 4&ndash;8 pemain, serta papan peringkat musiman.</div>
+    <div class="phase-head"><strong>Phase 4 &mdash; Matchmaking Lintas-Server &amp; PvP Battle Arena (Casual, Ranked &amp; FFA 4&ndash;8)</strong><span class="pill p-adv">KOMPETITIF</span></div>
+    <div class="phase-body">Antrean <code>MemoryStoreService</code> dari Hub ke <code>PvPArena</code> (<code>ReservedServer</code>), 8 titik launch FFA 4&ndash;8 pemain, siklus match lobby&ndash;countdown&ndash;battle&ndash;return-to-Hub, sistem rating Ranked, &amp; papan peringkat musiman.</div>
   </div>
-  <div class="phase-box" style="margin-bottom:0;">
+  <div class="phase-box" style="margin-bottom:8px;">
     <div class="phase-head"><strong>Phase 5 &mdash; Elemen Kelas Eclipse &amp; Cosmic, AFK Spot, Skin &amp; Polish Final</strong><span class="pill p-cosmic">ENDGAME</span></div>
-    <div class="phase-body">Rilis 5 elemen khusus (Shadow, Light, Gravity, Chrono, Void beserta validasi teleport), AFK Spot tervalidasi server, Skin Jam/Mobil, VFX/SFX, &amp; penyeimbangan akhir sebelum rilis publik.</div>
+    <div class="phase-body">Rilis 5 elemen khusus (<strong>Shadow, Light, Gravity, Chrono, Void</strong> dengan validasi teleport server), AFK Spot tervalidasi server di Hub Lobby, Skin Jam/Mobil, VFX/SFX final, serta penyeimbangan statistik menjelang rilis publik.</div>
+  </div>
+
+  <div class="callout dark" style="margin-top:auto; margin-bottom:6px;">
+    <strong>Siap Masuk Tahap Implementasi:</strong> Seluruh pilar perencanaan &mdash; kontrol Watch Car, 4 kelas elemen (<code>Rock</code> &amp; <code>Leaf</code>, <code>Water &rarr; Ice</code>), sinergi 4 part + Watch/Skill rarity, gacha transparan, serta arsitektur server <strong>Multi-Place</strong> &mdash; telah selaras dan siap dijadikan acuan utama implementasi Roblox Studio &amp; Luau.
   </div>
 
   <div class="page-footer">
     <span>gameRblx &mdash; Rangkuman Perencanaan Game (GDD Inti)</span>
-    <span class="page-num">Halaman 6 / 6</span>
+    <span class="page-num">Halaman 7 / 7</span>
   </div>
 </section>
 

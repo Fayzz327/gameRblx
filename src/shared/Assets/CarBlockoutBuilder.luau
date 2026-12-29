@@ -20,12 +20,12 @@ local SHOWROOM_LOADOUTS: { [string]: Types.CarModLoadout } = {
 	IceCar = { CarId = "IceCar", Armor = "AeroSplitter", Engine = "DriftTurbo", Tires = "DriftSlicks", Core = "CryoCapacitor" },
 	FireCar = { CarId = "FireCar", Armor = "SpikedJuggernaut", Engine = "V8Supercharger", Tires = "StreetGrip", Core = "ThermalCoil" },
 	WindCar = { CarId = "WindCar", Armor = "AeroSplitter", Engine = "DriftTurbo", Tires = "HydroAeroBlades", Core = "StandardCell" },
-	EarthCar = { CarId = "EarthCar", Armor = "BullbarRam", Engine = "V8Supercharger", Tires = "TerraClawTreads", Core = "StandardCell" },
+	RockCar = { CarId = "RockCar", Armor = "BullbarRam", Engine = "V8Supercharger", Tires = "TerraClawTreads", Core = "StandardCell" },
 	LightningCar = { CarId = "LightningCar", Armor = "AeroSplitter", Engine = "TwinCryoTurbine", Tires = "DriftSlicks", Core = "VoltOverdriveCore" },
 	WaterCar = { CarId = "WaterCar", Armor = "SteelBumper", Engine = "TwinCryoTurbine", Tires = "HydroAeroBlades", Core = "CryoCapacitor" },
 	MetalCar = { CarId = "MetalCar", Armor = "BullbarRam", Engine = "V8Supercharger", Tires = "TerraClawTreads", Core = "VoltOverdriveCore" },
 	ToxicCar = { CarId = "ToxicCar", Armor = "SpikedJuggernaut", Engine = "InlineTwin", Tires = "HydroAeroBlades", Core = "ThermalCoil" },
-	NatureCar = { CarId = "NatureCar", Armor = "SteelBumper", Engine = "InlineTwin", Tires = "TerraClawTreads", Core = "CryoCapacitor" },
+	LeafCar = { CarId = "LeafCar", Armor = "SteelBumper", Engine = "InlineTwin", Tires = "TerraClawTreads", Core = "CryoCapacitor" },
 	ShadowCar = { CarId = "ShadowCar", Armor = "AeroSplitter", Engine = "TwinCryoTurbine", Tires = "MagLevHoverPods", Core = "VoltOverdriveCore" },
 	LightCar = { CarId = "LightCar", Armor = "AegisPrismGuard", Engine = "SingularityThruster", Tires = "MagLevHoverPods", Core = "ChronoRiftReactor" },
 	GravityCar = { CarId = "GravityCar", Armor = "AegisPrismGuard", Engine = "SingularityThruster", Tires = "MagLevHoverPods", Core = "ChronoRiftReactor" },
@@ -112,11 +112,11 @@ local function buildSignatureStyle(bodyFolder: Folder, def: Types.CarBlueprint)
 		end
 		addBodyPart(bodyFolder, Vector3.new(w + 1.1, 0.14, 0.72), CFrame.new(0, halfH + 0.95, halfL - 0.35), secondary, Enum.Material.SmoothPlastic, nil, "GliderSpoiler")
 	elseif style == "HeavyBrawler" then
-		-- Earth: bulky armored wheel arches + roof armor slab
+		-- Rock: bulky armored wheel arches + roof armor slab
 		addBodyPart(bodyFolder, Vector3.new(w * 0.72, 0.24, 2.1), CFrame.new(0, halfH + 0.85, -0.45), secondary, Enum.Material.DiamondPlate, nil, "RoofPlate")
 		for _, side in ipairs({ -1, 1 }) do
 			addBodyPart(bodyFolder, Vector3.new(0.55, 0.52, l * 0.88), CFrame.new(side * (halfW + 0.08), 0.18, 0), secondary, Enum.Material.Concrete, nil, "RockFender")
-			addBodyPart(bodyFolder, Vector3.new(0.12, 0.16, l * 0.65), CFrame.new(side * (halfW + 0.36), 0.18, 0), accent, Enum.Material.Neon, nil, "EarthTrim")
+			addBodyPart(bodyFolder, Vector3.new(0.12, 0.16, l * 0.65), CFrame.new(side * (halfW + 0.36), 0.18, 0), accent, Enum.Material.Neon, nil, "RockTrim")
 		end
 	elseif style == "StealthBolt" then
 		-- Lightning: angular side lightning blades + rear twin voltage antennas
@@ -180,7 +180,7 @@ local function buildSignatureStyle(bodyFolder: Folder, def: Types.CarBlueprint)
 			end
 		end
 	elseif style == "OrganicThorn" then
-		-- Nature: angled organic side leaf ribs + twin thorn rear spoilers
+		-- Leaf: angled organic side leaf ribs + twin thorn rear spoilers
 		for _, side in ipairs({ -1, 1 }) do
 			for i = 0, 2 do
 				addBodyWedge(

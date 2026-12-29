@@ -54,9 +54,9 @@ local orderedBlueprints: { Types.CarBlueprint } = {
 		ModelAssetFile = "assets/3d/cars/03_wind_zephyr_falcon.glb",
 	}),
 	table.freeze({
-		Id = "EarthCar",
+		Id = "RockCar",
 		DisplayName = "Crystal Geode",
-		Element = "Earth",
+		Element = "Rock",
 		ElementClass = "Starter",
 		Tier = "Standard",
 		BodyStyle = "HeavyBrawler",
@@ -65,7 +65,7 @@ local orderedBlueprints: { Types.CarBlueprint } = {
 		SecondaryColor = Color3.fromRGB(143, 102, 51),
 		AccentColor = Color3.fromRGB(255, 173, 31),
 		ChassisSize = Vector3.new(4.0, 1.28, 6.9),
-		Description = "Stage-1 Earth E: bodi faceted obsidian-perunggu dengan kristal amber ringkas di buritan.",
+		Description = "Stage-1 Rock (Earth E): bodi faceted obsidian-perunggu dengan kristal amber ringkas di buritan.",
 		ModelAssetFile = "assets/3d/cars/04_earth_crystal_geode.glb",
 	}),
 
@@ -103,9 +103,9 @@ local orderedBlueprints: { Types.CarBlueprint } = {
 		ModelAssetFile = "assets/3d/cars/06_metal_chrome_valkyrie.glb",
 	}),
 	table.freeze({
-		Id = "NatureCar",
+		Id = "LeafCar",
 		DisplayName = "Thornrunner",
-		Element = "Nature",
+		Element = "Leaf",
 		ElementClass = "Advanced",
 		Tier = "Standard",
 		BodyStyle = "OrganicThorn",
@@ -114,7 +114,7 @@ local orderedBlueprints: { Types.CarBlueprint } = {
 		SecondaryColor = Color3.fromRGB(143, 97, 46),
 		AccentColor = Color3.fromRGB(61, 255, 138),
 		ChassisSize = Vector3.new(3.7, 1.16, 6.9),
-		Description = "Stage-1 Nature A: chasis zamrud-perunggu dengan pelat hidung perunggu & core samping menyala.",
+		Description = "Stage-1 Leaf (Nature A): chasis zamrud-perunggu dengan pelat hidung perunggu & core samping menyala.",
 		ModelAssetFile = "assets/3d/cars/07_nature_thornrunner.glb",
 	}),
 	table.freeze({

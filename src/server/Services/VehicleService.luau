@@ -70,7 +70,7 @@ local function resolveElement(carId: string): Types.ElementId
 	if blueprint then
 		return blueprint.Element
 	end
-	return "Ice"
+	return "Fire"
 end
 
 local function cloneState(state: Types.CarRuntimeState): Types.CarRuntimeState
