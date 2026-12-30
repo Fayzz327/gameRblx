@@ -18,14 +18,23 @@ Untuk menghasilkan **model 3D `.glb` 13 mobil Stage-1 yang 100% presisi mengikut
 
 ---
 
-## Model 3D Stage-1 & Map Grand Battle Stadium Arena (Blender + Sculta)
+## Model 3D Stage-1 & 3 Map Multi-Place (Anime Battle Arena + Hub Lobby + PvE Farming)
 
-### Map 3D: Watch Car Grand Battle Stadium Arena & AFK Watch Charging Plaza (Native Blender)
-![Watch Car Grand Battle Stadium Arena & AFK Plaza — Aerial Hero](docs/renders/sculta_arena_pbr.png)
+### 1. Map 3D `PvPArena`: Anime Watch Car Battle League Dome Arena (Native Blender 4.x — Sesuai Konsep!)
+![Watch Car Anime Battle League Dome Arena — 3D Aerial Hero](docs/renders/sculta_arena_pbr.png)
 
-![Watch Car Battle Stadium Arena — Ground-Level Track POV](docs/renders/blender_arena_track_pov.png)
+![Watch Car Anime Battle League Dome Arena — 3D Track POV](docs/renders/blender_arena_track_pov.png)
 
-*(Layout Taktis + Isometric: [`sculta_arena_showcase.png`](docs/renders/sculta_arena_showcase.png) • SVG Blueprint: [`sculta_arena_blueprint.svg`](docs/renders/sculta_arena_blueprint.svg) • Builder Blender: [`tools/blender/build_arena_blender.py`](tools/blender/build_arena_blender.py))*
+![Watch Car Anime Battle League Dome Arena — Concept vs 3D 4-View Comparison](docs/renders/arena_3d_vs_concept.png)
+
+*(4 Render 3D Lengkap: [Aerial Hero](docs/renders/sculta_arena_pbr.png) • [Track POV](docs/renders/blender_arena_track_pov.png) • [Top-Down 90°](docs/renders/blender_arena_topdown.png) • [Exterior Side](docs/renders/blender_arena_exterior.png) • Mesh `.glb` 73 part modular siap import: [`assets/3d/map/watch_car_arena.glb`](assets/3d/map/watch_car_arena.glb) • Builder Blender: [`tools/blender/build_arena_blender.py`](tools/blender/build_arena_blender.py) • Builder Luau Playable: [`src/shared/Assets/ArenaMapBuilder.luau`](src/shared/Assets/ArenaMapBuilder.luau))*
+
+### 2. Map `Hub` Lobby & `PvEFarming` World (Tier 1–4 Terkunci Level)
+![Watch Car Hub Lobby City Plaza — Concept Art](docs/concepts/maps/hub_lobby_concept.jpg)
+
+![Watch Car 4-Tier Level-Gated PvE Farming World — Concept Art](docs/concepts/maps/pve_farming_concept.jpg)
+
+*(Builder Luau Playable lengkap tag `CollectionService`: [`HubMapBuilder.luau`](src/shared/Assets/HubMapBuilder.luau) dengan AFK Watch Charging Plaza, Shop, Garage, Gacha, Redeem/Quest & Portal • [`PvEFarmingMapBuilder.luau`](src/shared/Assets/PvEFarmingMapBuilder.luau) dengan 4 zona bertingkat level `Lv.1+`, `Lv.10+`, `Lv.25+`, `Lv.50+` • Router Multi-Place: [`PlaceConfig.luau`](src/shared/PlaceConfig.luau))*
 
 ### 13 Mobil Watch Car Stage-1 (Sculta V4 Class-A CAD — Sesuai Gambar Konsep)
 ![All 13 Stage-1 Watch Cars via Sculta V4](docs/renders/sculta_cars_stage1_sheet.png)
@@ -133,34 +142,41 @@ gameRblx/
 │       ├── make_v4_showcase_sheets.py   # Composer sheet 13 mobil V4 & perbandingan Concept vs 3D
 │       └── build_arena_map.py           # Generator Sculta arena awal
 ├── docs/
-│   ├── GAME_DESIGN.md                   # Blueprint lengkap mekanik, rumus balance, & arsitektur fitur
+│   ├── GAME_DESIGN.md                   # Blueprint lengkap mekanik, rumus balance, & arsitektur Multi-Place
+│   ├── GPT_IMPLEMENTATION_BRIEF.md      # Handoff coding Luau untuk GPT/Codex (fokus gameplay, map sudah jadi)
+│   ├── gameRblx_Game_Design_Summary.pdf # Rangkuman perencanaan game 7 halaman bebas aset
 │   ├── CONCEPT_ALTERNATIVES.md          # Katalog 6 alternatif konsep art per elemen
 │   ├── concepts/
+│   │   ├── arena_anime/                 # 4 sudut konsep resmi Arena Anime Watch Car Battle League
+│   │   ├── maps/                        # Konsep resmi Hub Lobby & PvE Farming World (Tier 1-4)
 │   │   └── selected_13_input/           # 13 gambar konsep bersih high-res (acuan V4 & Image-to-3D)
 │   ├── previews/                        # Render blockout 3D Luau
-│   └── renders/                         # Render Arena Blender, 13 Mobil V4, Concept vs 3D, & ForgeGUI UI Kit
+│   └── renders/                         # Render 4-sudut 3D Arena Anime, 13 Mobil V4, & ForgeGUI UI Kit
 ├── src/
 │   ├── shared/                          # ReplicatedStorage.Shared
-│   │   ├── Types.luau                   # Tipe data Luau (--!strict) + 4 ElementClass
+│   │   ├── Types.luau                   # Tipe data Luau (--!strict) + ServerRole, FarmingZoneDef, ElementId (Rock/Leaf)
+│   │   ├── PlaceConfig.luau             # Router Multi-Place (Hub / PvPArena / PvEFarming) + 4 Zona PvE Level-Gated
 │   │   ├── Config.luau                  # Konfigurasi match, rarity, Map & Showroom origin
 │   │   ├── Remotes.luau                 # Helper inisialisasi & akses RemoteEvent
 │   │   ├── Catalogs/
-│   │   │   ├── CarCatalog.luau          # Katalog 13 mobil Stage-1 terpilih (termasuk Metal B Chrome Valkyrie)
+│   │   │   ├── CarCatalog.luau          # Katalog 13 mobil Stage-1 terpilih (RockCar, LeafCar, Metal B, dll.)
 │   │   │   ├── PartCatalog.luau         # Katalog 20 part modular (4 slot × 5 rarity)
 │   │   │   └── UiAssetCatalog.luau      # Katalog aset GUI Roblox hasil ForgeGUI MCP (HUD, Slot, Panel, Button)
 │   │   └── Assets/
 │   │       ├── BlockoutPrimitives.luau  # Helper Part/Wedge/Socket/WeldConstraint/BillboardGui
-│   │       ├── ArenaMapBuilder.luau     # Generator playable Battle Stadium Arena & AFK Watch Zone di Workspace
+│   │       ├── HubMapBuilder.luau       # Map Hub Lobby (AFK Plaza, Shop, Garage, Gacha, Redeem, Portal PvP/PvE)
+│   │       ├── ArenaMapBuilder.luau     # Map Anime Battle League Dome Arena (4 Podium, 8 LaunchSpawn FFA, Boost/Ramp)
+│   │       ├── PvEFarmingMapBuilder.luau# Map 4-Tier Level-Gated PvE Farming World (Lv.1+, 10+, 25+, 50+)
 │   │       ├── PartBlockoutBuilder.luau # Builder model 3D kasar untuk 20 part modular
 │   │       ├── CarBlockoutBuilder.luau  # Builder chasis mobil elemen + assembler 4 part
 │   │       └── AssetShowroomBuilder.luau# Generator showroom inspeksi mobil & 20 part di Workspace
 │   ├── server/                          # ServerScriptService.Server
-│   │   ├── init.server.luau             # Bootstrap server + spawn GameMap & AssetShowroom otomatis
+│   │   ├── init.server.luau             # Bootstrap Multi-Place otomatis berdasarkan PlaceConfig.GetCurrentRole()
 │   │   └── Services/
 │   │       ├── VehicleService.luau      # State mobil, kerusakan 4 part, & spawn/rakit model 3D
 │   │       ├── CombatService.luau       # Validasi serangan & broadcast event combat
 │   │       ├── WatchService.luau        # Penerima perintah jam tangan & cooldown server
-│   │       └── MatchService.luau        # Siklus fase match
+│   │       └── MatchService.luau        # Siklus fase match (aktif khusus di ServerRole == "PvPArena")
 │   └── client/                          # StarterPlayer.StarterPlayerScripts.Client
 │       ├── init.client.luau             # Bootstrap client
 │       └── Controllers/
@@ -173,24 +189,25 @@ gameRblx/
 
 ---
 
-## Cara Menggunakan Aset 3D & Map di Roblox Studio
+## Cara Menggunakan Aset 3D & 3 Map Multi-Place di Roblox Studio
 
-### 1. Import Model 3D Sculta (`.glb`) ke Roblox Studio
+### 1. Import Model 3D Arena Anime & 13 Mobil (`.glb`) ke Roblox Studio
 1. Buka proyek di **Roblox Studio** → klik menu **File → Import 3D** (atau tombol **Import 3D** di tab *Home / Avatar*).
 2. Pilih file `.glb` dari:
+   - **Map Anime Battle League Dome Arena (73 mesh modular):** `assets/3d/map/watch_car_arena.glb` *(setelah import ke Sub-Place `PvPArena`, beri nama modelnya `PvPArenaMap` di `Workspace` agar server tidak menimpanya dengan blockout!)*
    - **13 Mobil Stage-1:** `assets/3d/cars/01_fire_phoenix_aero.glb` s.d. `13_void_tesseract_warp.glb`
-   - **Map Stadium & AFK Zone:** `assets/3d/map/watch_car_arena.glb`
-3. Centang **Import as Model** agar setiap sub-komponen (`body_hull`, `body_roof_cap`, `canopy_glass`, `wing_*`, `hl_*`, `wheel_*_tire`, `wheel_*_rim_barrel`, `wheel_*_caliper`, `lip_glow_*` atau zona arena) tetap terpisah sebagai `MeshPart` berpencahayaan PBR (siap dipasang material `Neon` atau animasi putaran roda!).
+3. Centang **Import as Model** agar setiap sub-komponen tetap terpisah sebagai `MeshPart` berpencahayaan PBR (`< 7.000` tris per part!).
 
-### 2. Playtest Map & Showroom via Rojo
+### 2. Playtest 3 Map Multi-Place via Rojo
 1. Jalankan sinkronisasi Rojo dari root proyek:
    ```bash
    rojo serve
    ```
    Lalu klik **Connect** pada plugin Rojo di Roblox Studio.
-2. **Play Mode (Otomatis):** Tekan **Play / Run**. Server otomatis membangun **`Workspace.GameMap`** (Battle Stadium Arena + 3 Master Podium + Boost Pads + Power Orbs + Jump Ramps + AFK Watch Charging Zone di `(0, 0, 0)`) dan **`Workspace.AssetShowroom`** (di `(210, 0.5, -40)`).
+2. **Switch Role Place di Studio:** Buka `src/shared/PlaceConfig.luau`, ubah `PlaceConfig.StudioRole` ke `"Hub"`, `"PvPArena"`, atau `"PvEFarming"` (atau aktifkan `StudioBuildAllMaps = true` untuk melihat ketiganya sekaligus!), lalu tekan **Play / Run**.
 3. **Edit Mode (Command Bar):**
    ```lua
-   require(game.ReplicatedStorage.Shared.Assets.ArenaMapBuilder).BuildMap(Vector3.new(0, 0, 0))
-   require(game.ReplicatedStorage.Shared.Assets.AssetShowroomBuilder).BuildShowroom(Vector3.new(210, 0.5, -40))
+   require(game.ReplicatedStorage.Shared.Assets.HubMapBuilder).BuildMap(Vector3.new(0, 0, 0))
+   require(game.ReplicatedStorage.Shared.Assets.ArenaMapBuilder).BuildMap(Vector3.new(0, 0, -520))
+   require(game.ReplicatedStorage.Shared.Assets.PvEFarmingMapBuilder).BuildMap(Vector3.new(520, 0, 0))
    ```

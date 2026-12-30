@@ -1,19 +1,35 @@
 #!/usr/bin/env python3
 """
-gameRblx — Native Blender 4.x Procedural 3D Builder & Cycles PBR Photographer
-for the Watch Car Grand Battle Stadium Arena & AFK Watch Charging Plaza.
+gameRblx — Native Blender 4.x Procedural 3D Builder & Cycles PBR Renderer
+for the Anime Watch Car Battle League Dome Arena.
 
-Builds a detailed, Roblox-ready modular .glb stadium matching the exact
-gameplay coordinates of src/shared/Assets/ArenaMapBuilder.luau, and renders
-cinematic Aerial Hero + Ground-Level Track POV views (supports --gpu OPTIX/CUDA
-on Google Colab G4 GPU as well as CPU Cycles locally).
+Matches the 4 approved Watch Car anime Battle League concept views
+(docs/concepts/arena_anime/01..04):
+  - Perfectly circular pearl-white & brushed-silver futuristic dome stadium
+  - 12 radial armored white buttress ribs + open steel trusses + open oculus sky roof
+  - Grand hexagonal sci-fi Main Entrance Gateway on exterior (+Y/-Y front)
+  - 2-tier curved stadium bleachers with radial stair aisles & cyan accents
+  - Circular translucent cyan Energy Barrier with steel pylons
+  - 4 diagonal Master Control Podiums (Cyan, Red, Gold, Ice-Cyan) over 4 glowing Launch Tunnels
+  - Two-zone battle floor: Outer dashed asphalt race track + Inner gunmetal Watch-Dial deck
+  - Giant glowing cyan concentric Watch-Dial graphic + segmented cyan/yellow inner curbs
+  - 4 diagonal recessed Boost Chevron Pads (cyan frame + 3 glowing gold chevrons)
+  - 4 cardinal sleek low Jump Ramps straddling the inner/outer track boundary
+  - Floating circular holographic cyan Jumbotron Ring suspended by 4 cables
+
+Scale:
+  1 Blender meter = 3.0 Roblox studs (Arena floor diameter = 60.0 m = 180 studs,
+  Outer stadium diameter = 104.0 m = 312 studs). Zero AFK Plaza glued on — AFK
+  Plaza belongs in the dedicated Hub Lobby Place!
 
 Usage:
   blender --background --python-exit-code 1 --python tools/blender/build_arena_blender.py -- \
     --glb assets/3d/map/watch_car_arena.glb \
     --hero docs/renders/sculta_arena_pbr.png \
     --pov docs/renders/blender_arena_track_pov.png \
-    [--gpu] [--res 1440x860] [--samples 32]
+    --topdown docs/renders/blender_arena_topdown.png \
+    --exterior docs/renders/blender_arena_exterior.png \
+    [--gpu] [--res 1280x720] [--samples 24]
 """
 
 import bpy
@@ -35,7 +51,7 @@ def clear_scene():
 def make_pbr_mat(
     name,
     color,
-    metallic=0.25,
+    metallic=0.2,
     roughness=0.35,
     emission=None,
     em_strength=0.0,
@@ -65,36 +81,66 @@ def make_pbr_mat(
 
 def create_materials():
     return {
-        "asphalt_dark": make_pbr_mat("Arena_Asphalt_Dark", (0.045, 0.058, 0.082), metallic=0.18, roughness=0.42),
-        "track_mid": make_pbr_mat("Arena_Track_Mid", (0.085, 0.110, 0.155), metallic=0.32, roughness=0.30, coat=0.25),
-        "titanium": make_pbr_mat("Stadium_Titanium", (0.19, 0.23, 0.30), metallic=0.78, roughness=0.28, coat=0.20),
-        "titanium_dark": make_pbr_mat("Stadium_Titanium_Dark", (0.09, 0.115, 0.16), metallic=0.68, roughness=0.34),
-        "steel_bright": make_pbr_mat("Stadium_Steel_Bright", (0.48, 0.54, 0.64), metallic=0.88, roughness=0.22),
-        "gold_metal": make_pbr_mat("Watch_Gold_Metal", (0.85, 0.64, 0.22), metallic=0.92, roughness=0.20, coat=0.35),
-        "curb_red": make_pbr_mat("Track_Curb_Red", (0.78, 0.14, 0.16), metallic=0.15, roughness=0.38),
-        "curb_white": make_pbr_mat("Track_Curb_White", (0.84, 0.88, 0.94), metallic=0.12, roughness=0.34),
-        "seat_navy": make_pbr_mat("Grandstand_Seats", (0.06, 0.09, 0.16), metallic=0.18, roughness=0.52),
+        # Pearl-white & silver futuristic anime stadium shell
+        "shell_white": make_pbr_mat("Stadium_PearlWhite", (0.86, 0.89, 0.93), metallic=0.14, roughness=0.26, coat=0.35),
+        "shell_silver": make_pbr_mat("Stadium_SilverPanel", (0.64, 0.69, 0.76), metallic=0.42, roughness=0.30, coat=0.20),
+        "steel_truss": make_pbr_mat("Stadium_SteelTruss", (0.28, 0.33, 0.40), metallic=0.72, roughness=0.34),
+        "steel_dark": make_pbr_mat("Stadium_SteelDark", (0.14, 0.17, 0.22), metallic=0.58, roughness=0.38),
+        "concrete_plaza": make_pbr_mat("Stadium_ConcreteBase", (0.72, 0.75, 0.80), metallic=0.04, roughness=0.62),
+        "seat_grey": make_pbr_mat("Grandstand_Seats", (0.26, 0.30, 0.36), metallic=0.10, roughness=0.55),
+        "seat_concrete": make_pbr_mat("Grandstand_Steps", (0.50, 0.54, 0.60), metallic=0.06, roughness=0.58),
+
+        # Battle floor & race track
+        "track_asphalt": make_pbr_mat("Arena_OuterTrack", (0.12, 0.15, 0.19), metallic=0.12, roughness=0.44),
+        "deck_gunmetal": make_pbr_mat("Arena_InnerDeck", (0.18, 0.22, 0.28), metallic=0.28, roughness=0.34, coat=0.18),
+        "deck_seam": make_pbr_mat("Arena_DeckSeam", (0.06, 0.08, 0.11), metallic=0.20, roughness=0.50),
+        "lane_white": make_pbr_mat("Track_LaneDash", (0.68, 0.73, 0.80), metallic=0.05, roughness=0.40),
+        "ramp_metal": make_pbr_mat("JumpRamp_Deck", (0.56, 0.63, 0.71), metallic=0.55, roughness=0.26, coat=0.25),
+
+        # Glowing energy accents
         "neon_cyan": make_pbr_mat(
-            "Neon_Cyan", (0.08, 0.86, 1.0), metallic=0.1, roughness=0.15, emission=(0.08, 0.86, 1.0), em_strength=5.0
+            "Neon_Cyan", (0.18, 0.88, 1.0), metallic=0.05, roughness=0.14, emission=(0.15, 0.86, 1.0), em_strength=4.5
+        ),
+        "neon_cyan_soft": make_pbr_mat(
+            "Neon_CyanSoft", (0.12, 0.68, 0.92), metallic=0.08, roughness=0.20, emission=(0.12, 0.72, 0.98), em_strength=2.2
         ),
         "neon_gold": make_pbr_mat(
-            "Neon_Gold", (1.0, 0.72, 0.14), metallic=0.1, roughness=0.15, emission=(1.0, 0.72, 0.14), em_strength=4.6
+            "Neon_Gold", (1.0, 0.78, 0.18), metallic=0.05, roughness=0.16, emission=(1.0, 0.76, 0.18), em_strength=4.2
         ),
-        "neon_magenta": make_pbr_mat(
-            "Neon_Magenta", (0.76, 0.24, 1.0), metallic=0.1, roughness=0.12, emission=(0.76, 0.24, 1.0), em_strength=5.6
+        "neon_red": make_pbr_mat(
+            "Neon_Red", (1.0, 0.28, 0.28), metallic=0.05, roughness=0.16, emission=(1.0, 0.26, 0.26), em_strength=4.2
         ),
-        "neon_white": make_pbr_mat(
-            "Floodlight_White", (0.95, 0.98, 1.0), metallic=0.05, roughness=0.10, emission=(0.95, 0.98, 1.0), em_strength=8.5
+        "neon_ice": make_pbr_mat(
+            "Neon_IceBlue", (0.38, 0.92, 1.0), metallic=0.05, roughness=0.14, emission=(0.35, 0.92, 1.0), em_strength=4.4
         ),
+        "hazard_yellow": make_pbr_mat("Hazard_Yellow", (0.94, 0.74, 0.18), metallic=0.12, roughness=0.32),
+
+        # Translucent energy & podium glass
         "barrier_glass": make_pbr_mat(
             "Energy_Barrier_Glass",
-            (0.12, 0.66, 0.98),
-            metallic=0.10,
+            (0.18, 0.76, 1.0),
+            metallic=0.05,
             roughness=0.08,
-            emission=(0.08, 0.52, 0.86),
-            em_strength=0.9,
-            coat=0.8,
-            alpha=0.28,
+            emission=(0.14, 0.68, 0.98),
+            em_strength=1.1,
+            coat=0.75,
+            alpha=0.34,
+        ),
+        "podium_glass_cyan": make_pbr_mat(
+            "Podium_Glass_Cyan", (0.25, 0.80, 1.0), metallic=0.05, roughness=0.08,
+            emission=(0.16, 0.65, 0.95), em_strength=0.6, alpha=0.36
+        ),
+        "podium_glass_red": make_pbr_mat(
+            "Podium_Glass_Red", (1.0, 0.32, 0.32), metallic=0.05, roughness=0.08,
+            emission=(0.95, 0.24, 0.24), em_strength=0.6, alpha=0.36
+        ),
+        "podium_glass_gold": make_pbr_mat(
+            "Podium_Glass_Gold", (1.0, 0.78, 0.25), metallic=0.05, roughness=0.08,
+            emission=(0.98, 0.72, 0.18), em_strength=0.6, alpha=0.36
+        ),
+        "jumbotron_screen": make_pbr_mat(
+            "Jumbotron_Screen", (0.06, 0.34, 0.64), metallic=0.12, roughness=0.16,
+            emission=(0.10, 0.52, 0.92), em_strength=2.2
         ),
     }
 
@@ -108,667 +154,819 @@ def make_collection(name, parent=None):
     return col
 
 
-def add_mesh_obj(name, bm, mat, col, smooth=False):
+def add_mesh_obj(name, bm, mat, col, smooth=False, autosmooth_deg=35.0):
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name)
-    bm.normal_update()
     bm.to_mesh(mesh)
     bm.free()
     if smooth:
         for p in mesh.polygons:
             p.use_smooth = True
+        if hasattr(mesh, "use_auto_smooth"):
+            mesh.use_auto_smooth = True
+            mesh.auto_smooth_angle = math.radians(autosmooth_deg)
     obj = bpy.data.objects.new(name, mesh)
-    obj.data.materials.append(mat)
     col.objects.link(obj)
+    if mat is not None:
+        obj.data.materials.append(mat)
     return obj
 
 
-def bm_add_box(bm, size, loc=(0, 0, 0), rot_deg=(0, 0, 0), bevel_w=0.0):
-    mat_t = (
-        Matrix.Translation(Vector(loc))
-        @ Euler([math.radians(a) for a in rot_deg], "XYZ").to_matrix().to_4x4()
-        @ Matrix.Diagonal((size[0], size[1], size[2], 1.0))
+# ---------------------------------------------------------------------------
+# BMesh Primitives & Helpers
+# ---------------------------------------------------------------------------
+
+def bm_add_box(bm, size, loc=(0, 0, 0), rot=(0, 0, 0)):
+    sx, sy, sz = size
+    mat = Matrix.Translation(loc) @ Euler(rot, "XYZ").to_matrix().to_4x4() @ Matrix.Diagonal((sx, sy, sz, 1.0))
+    bmesh.ops.create_cube(bm, size=1.0, matrix=mat)
+
+
+def bm_add_cyl(bm, r_bot, r_top, depth, segs=48, loc=(0, 0, 0), rot=(0, 0, 0)):
+    mat = Matrix.Translation(loc) @ Euler(rot, "XYZ").to_matrix().to_4x4()
+    bmesh.ops.create_cone(
+        bm, cap_ends=True, cap_tris=False, segments=segs, radius1=r_bot, radius2=r_top, depth=depth, matrix=mat
     )
-    ret = bmesh.ops.create_cube(bm, size=1.0, matrix=mat_t)
-    if bevel_w > 0.0:
-        verts = ret["verts"]
-        edges = list({e for v in verts for e in v.link_edges})
-        bmesh.ops.bevel(bm, geom=edges, offset=bevel_w, segments=2, affect="EDGES", clamp_overlap=True)
-    return ret["verts"]
 
 
-def bm_add_cyl(bm, r_top, r_bot, height, segs=32, loc=(0, 0, 0), rot_deg=(0, 0, 0)):
-    mat_t = (
-        Matrix.Translation(Vector(loc))
-        @ Euler([math.radians(a) for a in rot_deg], "XYZ").to_matrix().to_4x4()
-    )
-    ret = bmesh.ops.create_cone(
-        bm,
-        cap_ends=True,
-        cap_tris=False,
-        segments=segs,
-        radius1=r_bot,
-        radius2=r_top,
-        depth=height,
-        matrix=mat_t,
-    )
-    return ret["verts"]
+def bm_add_arc_ring(bm, r_in, r_out, z_bot, z_top, a0, a1, segs=24):
+    """Add a solid cylindrical arc band between angles a0..a1 (radians)."""
+    ring_verts = []
+    for i in range(segs + 1):
+        t = i / segs
+        ang = a0 + (a1 - a0) * t
+        ca, sa = math.cos(ang), math.sin(ang)
+        v_ib = bm.verts.new((ca * r_in, sa * r_in, z_bot))
+        v_ob = bm.verts.new((ca * r_out, sa * r_out, z_bot))
+        v_ot = bm.verts.new((ca * r_out, sa * r_out, z_top))
+        v_it = bm.verts.new((ca * r_in, sa * r_in, z_top))
+        ring_verts.append((v_ib, v_ob, v_ot, v_it))
 
-
-def bm_add_ring_band(bm, r_inner, r_outer, z_bot, z_top, segs=64, loc=(0, 0, 0), rot_z_deg=0.0):
-    cx, cy, cz = loc
-    rot = math.radians(rot_z_deg)
-    ring_vb_in, ring_vb_out, ring_vt_in, ring_vt_out = [], [], [], []
+    full_circle = abs((a1 - a0) - 2.0 * math.pi) < 1e-4
     for i in range(segs):
-        a = rot + (2.0 * math.pi * i) / segs
-        ca, sa = math.cos(a), math.sin(a)
-        ring_vb_in.append(bm.verts.new((cx + r_inner * ca, cy + r_inner * sa, cz + z_bot)))
-        ring_vb_out.append(bm.verts.new((cx + r_outer * ca, cy + r_outer * sa, cz + z_bot)))
-        ring_vt_in.append(bm.verts.new((cx + r_inner * ca, cy + r_inner * sa, cz + z_top)))
-        ring_vt_out.append(bm.verts.new((cx + r_outer * ca, cy + r_outer * sa, cz + z_top)))
-    for i in range(segs):
-        j = (i + 1) % segs
-        # Top, bottom, outer, inner quads
-        bm.faces.new((ring_vt_in[i], ring_vt_out[i], ring_vt_out[j], ring_vt_in[j]))
-        bm.faces.new((ring_vb_out[i], ring_vb_in[i], ring_vb_in[j], ring_vb_out[j]))
-        bm.faces.new((ring_vb_out[i], ring_vb_out[j], ring_vt_out[j], ring_vt_out[i]))
-        bm.faces.new((ring_vt_in[i], ring_vt_in[j], ring_vb_in[j], ring_vb_in[i]))
+        ib0, ob0, ot0, it0 = ring_verts[i]
+        ib1, ob1, ot1, it1 = ring_verts[i + 1]
+        bm.faces.new((it0, ot0, ot1, it1))  # top
+        bm.faces.new((ob0, ib0, ib1, ob1))  # bottom
+        bm.faces.new((ob0, ob1, ot1, ot0))  # outer
+        bm.faces.new((ib1, ib0, it0, it1))  # inner
+
+    if not full_circle:
+        ib0, ob0, ot0, it0 = ring_verts[0]
+        bm.faces.new((ib0, ob0, ot0, it0))
+        ib1, ob1, ot1, it1 = ring_verts[-1]
+        bm.faces.new((ob1, ib1, it1, ot1))
 
 
-def bm_add_prism_extrude(bm, pts_2d, z0, z1, loc=(0, 0, 0), rot_deg=(0, 0, 0)):
-    mat_t = (
-        Matrix.Translation(Vector(loc))
-        @ Euler([math.radians(a) for a in rot_deg], "XYZ").to_matrix().to_4x4()
-    )
-    bot = [bm.verts.new(mat_t @ Vector((x, y, z0))) for (x, y) in pts_2d]
-    top = [bm.verts.new(mat_t @ Vector((x, y, z1))) for (x, y) in pts_2d]
-    n = len(pts_2d)
-    bm.faces.new(list(reversed(bot)))
-    bm.faces.new(top)
-    for i in range(n):
-        j = (i + 1) % n
-        bm.faces.new((bot[i], bot[j], top[j], top[i]))
+def bm_add_ring(bm, r_in, r_out, z_bot, z_top, segs=64):
+    bm_add_arc_ring(bm, r_in, r_out, z_bot, z_top, 0.0, 2.0 * math.pi, segs=segs)
 
 
-def bm_add_swept_tube(bm, points, radius_x, radius_z, segs=8):
-    """Sweep a rectangular/octagonal structural profile along a 3D centerline curve."""
+def bm_add_revolved_profile(bm, profile_rz, a0=0.0, a1=2.0 * math.pi, segs=64, closed_profile=True):
+    """Revolve a list of (r, z) points around the Z axis from a0 to a1."""
+    n_p = len(profile_rz)
+    full_circle = abs((a1 - a0) - 2.0 * math.pi) < 1e-4
     rings = []
-    n_pts = len(points)
-    for idx, p in enumerate(points):
+    count = segs if full_circle else segs + 1
+    for i in range(count):
+        t = i / segs
+        ang = a0 + (a1 - a0) * t
+        ca, sa = math.cos(ang), math.sin(ang)
+        rings.append([bm.verts.new((ca * r, sa * r, z)) for (r, z) in profile_rz])
+
+    seg_iters = segs
+    for i in range(seg_iters):
+        r0 = rings[i]
+        r1 = rings[(i + 1) % len(rings)]
+        edge_count = n_p if closed_profile else n_p - 1
+        for j in range(edge_count):
+            jn = (j + 1) % n_p
+            bm.faces.new((r0[j], r1[j], r1[jn], r0[jn]))
+
+    if not full_circle and closed_profile and n_p >= 3:
+        bm.faces.new(list(reversed(rings[0])))
+        bm.faces.new(rings[-1])
+
+
+def bm_add_strut(bm, p0, p1, radius=0.18, segs=8):
+    v0, v1 = Vector(p0), Vector(p1)
+    diff = v1 - v0
+    length = diff.length
+    if length < 1e-5:
+        return
+    mid = (v0 + v1) * 0.5
+    q = Vector((0, 0, 1)).rotation_difference(diff.normalized())
+    mat = Matrix.Translation(mid) @ q.to_matrix().to_4x4()
+    bmesh.ops.create_cone(
+        bm, cap_ends=True, cap_tris=False, segments=segs, radius1=radius, radius2=radius, depth=length, matrix=mat
+    )
+
+
+def bm_add_swept_rib(bm, points_rz, half_width, thickness, angle):
+    """Build a sculpted curved rectangular arch beam in radial plane at `angle`."""
+    ca, sa = math.cos(angle), math.sin(angle)
+    tx, ty = -sa, ca  # tangent vector
+
+    sections = []
+    n = len(points_rz)
+    for idx, (r, z) in enumerate(points_rz):
         if idx == 0:
-            tangent = (points[1] - points[0]).normalized()
-        elif idx == n_pts - 1:
-            tangent = (points[-1] - points[-2]).normalized()
+            dr = points_rz[1][0] - r
+            dz = points_rz[1][1] - z
+        elif idx == n - 1:
+            dr = r - points_rz[idx - 1][0]
+            dz = z - points_rz[idx - 1][1]
         else:
-            tangent = (points[idx + 1] - points[idx - 1]).normalized()
-        up_ref = Vector((0, 0, 1))
-        if abs(tangent.dot(up_ref)) > 0.94:
-            up_ref = Vector((1, 0, 0))
-        side = tangent.cross(up_ref).normalized()
-        up = side.cross(tangent).normalized()
+            dr = points_rz[idx + 1][0] - points_rz[idx - 1][0]
+            dz = points_rz[idx + 1][1] - points_rz[idx - 1][1]
+        norm = math.hypot(dr, dz) or 1.0
+        # Normal pointing outward/upward in (r, z) plane
+        nr, nz = dz / norm, -dr / norm
+        # Ensure normal points outward/upward (away from inner arena center)
+        if nr * (r - 20.0) + nz * (z - 8.0) < 0:
+            nr, nz = -nr, -nz
 
+        ht = thickness * 0.5
+        hw = half_width
+        # 4 corners of rib cross section
+        corners_rz_t = [
+            (r - nr * ht, z - nz * ht, -hw),
+            (r + nr * ht, z + nz * ht, -hw),
+            (r + nr * ht, z + nz * ht, +hw),
+            (r - nr * ht, z - nz * ht, +hw),
+        ]
         ring = []
-        for s in range(segs):
-            ang = (2.0 * math.pi * s) / segs + math.pi / segs
-            v = p + side * (math.cos(ang) * radius_x) + up * (math.sin(ang) * radius_z)
-            ring.append(bm.verts.new(v))
-        rings.append(ring)
+        for cr, cz, ct in corners_rz_t:
+            ring.append(bm.verts.new((ca * cr + tx * ct, sa * cr + ty * ct, cz)))
+        sections.append(ring)
 
-    bm.faces.new(list(reversed(rings[0])))
-    bm.faces.new(rings[-1])
-    for i in range(n_pts - 1):
-        r0, r1 = rings[i], rings[i + 1]
-        for s in range(segs):
-            sn = (s + 1) % segs
-            bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
+    for i in range(n - 1):
+        s0, s1 = sections[i], sections[i + 1]
+        for j in range(4):
+            jn = (j + 1) % 4
+            bm.faces.new((s0[j], s0[jn], s1[jn], s1[j]))
+
+    bm.faces.new(list(reversed(sections[0])))
+    bm.faces.new(sections[-1])
 
 
 # ---------------------------------------------------------------------------
-# Stadium & AFK Watch Plaza Builders
+# Component 1: Two-Zone Battle Floor, Giant Watch-Dial, Curbs & Lane Dashes
 # ---------------------------------------------------------------------------
 
-def build_watch_car_stadium(mats):
-    root_col = make_collection("WatchCar_GrandStadium_Map")
+def build_arena_floor(mats, col):
+    # 1. Outer circular race track asphalt (R = 20.4 .. 30.6 m, Z = -0.6 .. 0.0)
+    bm_track = bmesh.new()
+    bm_add_ring(bm_track, 20.4, 30.8, -0.60, 0.0, segs=96)
+    add_mesh_obj("ArenaFloor_OuterTrack", bm_track, mats["track_asphalt"], col)
 
-    # =========================================================================
-    # 1. MAIN ARENA DECK, FOUNDATION PLINTH & WATCH-DIAL FLOOR INLAYS
-    # =========================================================================
-    c_deck = make_collection("01_Arena_Deck", root_col)
+    # 2. Inner circular gunmetal Watch-Dial deck (R = 0 .. 20.5 m, Z = -0.6 .. +0.02)
+    bm_deck = bmesh.new()
+    bm_add_cyl(bm_deck, 20.5, 20.5, 0.62, segs=96, loc=(0, 0, -0.29))
+    add_mesh_obj("ArenaFloor_InnerDeck", bm_deck, mats["deck_gunmetal"], col)
 
-    bm_plinth = bmesh.new()
-    # Stepped octagonal mega-foundation plinth below stadium (R=35.5m)
-    bm_add_cyl(bm_plinth, 34.5, 36.2, 1.8, segs=8, loc=(0, 0, -1.35), rot_deg=(0, 0, 22.5))
-    # Main dark asphalt battle octagon (R=26.6m, top at Z=0.0)
-    bm_add_cyl(bm_plinth, 26.6, 26.8, 0.9, segs=8, loc=(0, 0, -0.45), rot_deg=(0, 0, 22.5))
-    add_mesh_obj("Arena_Base_Deck", bm_plinth, mats["asphalt_dark"], c_deck)
+    # 3. Recessed floor panel seam lines (radial + concentric)
+    bm_seams = bmesh.new()
+    for r in (10.5, 16.5, 19.8, 22.8, 27.6):
+        bm_add_ring(bm_seams, r - 0.06, r + 0.06, 0.015, 0.032, segs=96)
+    for k in range(12):
+        ang = math.radians(k * 30.0 + 15.0)
+        cx, cy = math.cos(ang), math.sin(ang)
+        bm_add_box(bm_seams, (10.0, 0.10, 0.02), loc=(cx * 15.0, cy * 15.0, 0.022), rot=(0, 0, ang))
+    for k in range(24):
+        ang = math.radians(k * 15.0)
+        cx, cy = math.cos(ang), math.sin(ang)
+        bm_add_box(bm_seams, (9.4, 0.09, 0.016), loc=(cx * 25.3, cy * 25.3, 0.008), rot=(0, 0, ang))
+    add_mesh_obj("ArenaFloor_PanelSeams", bm_seams, mats["deck_seam"], col)
 
-    bm_mid = bmesh.new()
-    # Recessed brushed-steel inner combat zone deck (R=19.8m)
-    bm_add_cyl(bm_mid, 19.6, 19.8, 0.08, segs=8, loc=(0, 0, 0.02), rot_deg=(0, 0, 22.5))
-    # Center sculpted Watch-Gear Hub medallion (R=6.2m)
-    bm_add_cyl(bm_mid, 6.0, 6.3, 0.10, segs=24, loc=(0, 0, 0.04))
-    # 24 Gear Teeth around center hub (R=6.2 -> 7.1m)
-    for i in range(24):
-        ang = (360.0 * i) / 24.0
-        rad = math.radians(ang)
-        gx, gy = math.cos(rad) * 6.55, math.sin(rad) * 6.55
-        bm_add_box(bm_mid, (0.95, 0.58, 0.09), loc=(gx, gy, 0.045), rot_deg=(0, 0, ang), bevel_w=0.03)
-    add_mesh_obj("Arena_Track_Inlay", bm_mid, mats["track_mid"], c_deck)
+    # 4. Dashed white lane markings on outer race track (R = 25.3 m)
+    bm_lane = bmesh.new()
+    for k in range(24):
+        a0 = math.radians(k * 15.0 + 2.5)
+        a1 = math.radians(k * 15.0 + 10.5)
+        bm_add_arc_ring(bm_lane, 25.05, 25.55, 0.002, 0.022, a0, a1, segs=4)
+    # Crisp subtle edge guide rings
+    bm_add_ring(bm_lane, 21.15, 21.30, 0.002, 0.018, segs=96)
+    bm_add_ring(bm_lane, 29.45, 29.62, 0.002, 0.018, segs=96)
+    add_mesh_obj("ArenaTrack_LaneDashes", bm_lane, mats["lane_white"], col)
 
-    # Glowing Watch-Dial Floor Rings & Radial Spokes (Cyan + Gold)
-    bm_neon_c = bmesh.new()
-    bm_add_ring_band(bm_neon_c, 2.2, 2.55, 0.05, 0.11, segs=48)
-    bm_add_ring_band(bm_neon_c, 7.15, 7.55, 0.04, 0.10, segs=64)
-    bm_add_ring_band(bm_neon_c, 12.2, 12.55, 0.03, 0.09, segs=64)
-    # 12 Hour-Index Radial Spokes on Arena Floor
-    for i in range(12):
-        ang = i * 30.0
-        rad = math.radians(ang)
-        len_s = 12.2 if i % 3 == 0 else 4.6
-        mid_r = (2.5 + 12.2) * 0.5 if i % 3 == 0 else (7.5 + 12.2) * 0.5
-        bm_add_box(bm_neon_c, (len_s, 0.24 if i % 3 == 0 else 0.16, 0.06), loc=(math.cos(rad) * mid_r, math.sin(rad) * mid_r, 0.06), rot_deg=(0, 0, ang))
-    # Outer Foundation Perimeter Neon Halo (octagonal strip at base of plinth)
-    bm_add_ring_band(bm_neon_c, 34.8, 35.3, -0.55, -0.35, segs=8, rot_z_deg=22.5)
-    add_mesh_obj("Arena_WatchDial_Cyan", bm_neon_c, mats["neon_cyan"], c_deck)
+    # 5. Giant Center Glowing Cyan Watch-Dial Graphic (Z = 0.02..0.06)
+    bm_dial = bmesh.new()
+    # Center core ring
+    bm_add_ring(bm_dial, 3.0, 3.55, 0.02, 0.065, segs=64)
+    # Second segmented watch-dial arc ring (4 bold arcs)
+    for k in range(4):
+        base = math.radians(k * 90.0 + 8.0)
+        bm_add_arc_ring(bm_dial, 4.9, 5.75, 0.02, 0.065, base, base + math.radians(74.0), segs=18)
+    # Third segmented ring (8 medium arcs)
+    for k in range(8):
+        base = math.radians(k * 45.0 + 5.0)
+        bm_add_arc_ring(bm_dial, 7.1, 7.65, 0.02, 0.065, base, base + math.radians(35.0), segs=10)
+    # Outer watch-dial main ring
+    bm_add_ring(bm_dial, 9.0, 9.65, 0.02, 0.065, segs=84)
+    # 12 Watch Hour Ticks + Radial Tech Circuit Lines extending into inner deck
+    for k in range(12):
+        ang = math.radians(k * 30.0)
+        cx, cy = math.cos(ang), math.sin(ang)
+        bm_add_box(bm_dial, (1.8, 0.34, 0.045), loc=(cx * 8.1, cy * 8.1, 0.042), rot=(0, 0, ang))
+        # Outer circuit trace spokes (skip diagonal boost pad lanes where k%3 == 1.5, all k*30 are clean!)
+        bm_add_box(bm_dial, (5.2, 0.16, 0.04), loc=(cx * 12.6, cy * 12.6, 0.04), rot=(0, 0, ang))
+    # Subtle outer border circuit traces along R = 18.8 m
+    for k in range(4):
+        for offset in (-26.0, 14.0):
+            a0 = math.radians(k * 90.0 + offset)
+            bm_add_arc_ring(bm_dial, 18.55, 18.82, 0.02, 0.055, a0, a0 + math.radians(12.0), segs=6)
+    add_mesh_obj("WatchDial_NeonGraphic", bm_dial, mats["neon_cyan"], col)
 
-    bm_neon_g = bmesh.new()
-    # Outer Grand Prix Speed Track Ring (R=20.0 -> 20.5m)
-    bm_add_ring_band(bm_neon_g, 19.95, 20.45, 0.03, 0.09, segs=64)
-    # 8 Inner Octagonal Gold Corner Chevrons
-    for i in range(8):
-        ang = i * 45.0 + 22.5
-        rad = math.radians(ang)
-        bm_add_box(bm_neon_g, (2.4, 0.26, 0.06), loc=(math.cos(rad) * 21.8, math.sin(rad) * 21.8, 0.05), rot_deg=(0, 0, ang + 90))
-    add_mesh_obj("Arena_WatchDial_Gold", bm_neon_g, mats["neon_gold"], c_deck)
+    # Soft cyan inner glow rings inside dial
+    bm_dial_soft = bmesh.new()
+    bm_add_ring(bm_dial_soft, 3.8, 4.65, 0.02, 0.045, segs=64)
+    bm_add_ring(bm_dial_soft, 6.0, 6.85, 0.02, 0.045, segs=64)
+    add_mesh_obj("WatchDial_SoftGlow", bm_dial_soft, mats["neon_cyan_soft"], col)
 
-    # =========================================================================
-    # 2. OCTAGONAL BARRIER WALLS, RACING CURBS & 3-TIER SPECTATOR GRANDSTANDS
-    # =========================================================================
-    c_stands = make_collection("02_Stadium_Grandstands", root_col)
+    # 6. Segmented Metallic Inner Deck Bumper Curbs with Glowing Cyan Strips & Diagonal Hazard Bars
+    bm_curb_body = bmesh.new()
+    bm_curb_neon = bmesh.new()
+    bm_curb_hazard = bmesh.new()
 
-    bm_wall_ti = bmesh.new()
-    bm_wall_dk = bmesh.new()
-    bm_seats = bmesh.new()
+    # For each quadrant (0..90, 90..180, 180..270, 270..360):
+    # Cardinal ramps occupy +/-10 deg around 0, 90, 180, 270
+    # Diagonal yellow hazard curb bar sits at 45 +/- 8 deg
+    # Two glowing cyan bumper curbs sit on either side of the diagonal hazard bar!
+    for q in range(4):
+        q_base = q * 90.0
+        for (d0, d1) in ((12.0, 34.0), (56.0, 78.0)):
+            a0 = math.radians(q_base + d0)
+            a1 = math.radians(q_base + d1)
+            # Outer metal sloped curb
+            bm_add_arc_ring(bm_curb_body, 19.85, 20.65, 0.0, 0.44, a0, a1, segs=10)
+            bm_add_arc_ring(bm_curb_body, 19.95, 20.55, 0.44, 0.56, a0 + 0.01, a1 - 0.01, segs=10)
+            # Glowing cyan strip embedded on outer & top edge
+            bm_add_arc_ring(bm_curb_neon, 20.52, 20.72, 0.16, 0.42, a0 + 0.03, a1 - 0.03, segs=10)
+            bm_add_arc_ring(bm_curb_neon, 20.08, 20.42, 0.52, 0.60, a0 + 0.03, a1 - 0.03, segs=10)
+
+        # Diagonal yellow-and-black hazard stripe curb directly behind each Boost Pad (37..53 deg)
+        for s in range(7):
+            sd0 = q_base + 37.0 + s * 2.25
+            sd1 = sd0 + 1.45
+            bm_add_arc_ring(
+                bm_curb_hazard, 19.85, 20.58, 0.02, 0.18, math.radians(sd0), math.radians(sd1), segs=2
+            )
+
+    add_mesh_obj("InnerDeck_Curbs_Body", bm_curb_body, mats["shell_silver"], col)
+    add_mesh_obj("InnerDeck_Curbs_CyanLED", bm_curb_neon, mats["neon_cyan"], col)
+    add_mesh_obj("InnerDeck_Curbs_Hazard", bm_curb_hazard, mats["hazard_yellow"], col)
+
+
+# ---------------------------------------------------------------------------
+# Component 2: 4 Diagonal Boost Chevron Pads & 4 Cardinal Sleek Jump Ramps
+# ---------------------------------------------------------------------------
+
+def build_boost_pads_and_ramps(mats, col):
+    # 4 Diagonal Boost Pads (45, 135, 225, 315 deg) — cyan frame + 3 glowing yellow chevrons
+    for idx, deg in enumerate((45.0, 135.0, 225.0, 315.0), start=1):
+        ang = math.radians(deg)
+        rad_dir = Vector((math.cos(ang), math.sin(ang), 0.0))
+        tan_dir = Vector((-math.sin(ang), math.cos(ang), 0.0))
+        center = rad_dir * 15.2
+
+        bm_base = bmesh.new()
+        bm_frame = bmesh.new()
+        bm_chev = bmesh.new()
+
+        # Recessed metallic pad body (radial length 5.4 m, width 3.3 m)
+        bm_add_box(bm_base, (5.4, 3.3, 0.10), loc=(center.x, center.y, 0.05), rot=(0, 0, ang))
+
+        # Cyan glowing perimeter border bars
+        for side in (-1.0, 1.0):
+            p = center + tan_dir * (side * 1.56)
+            bm_add_box(bm_frame, (5.4, 0.18, 0.14), loc=(p.x, p.y, 0.07), rot=(0, 0, ang))
+        for end in (-1.0, 1.0):
+            p = center + rad_dir * (end * 2.61)
+            bm_add_box(bm_frame, (0.18, 3.3, 0.14), loc=(p.x, p.y, 0.07), rot=(0, 0, ang))
+
+        # 3 Glowing Golden-Yellow Chevrons pointing INWARD toward Watch-Dial center
+        for c_i in (-1, 0, 1):
+            c_center = center + rad_dir * (c_i * 1.38)
+            for side in (-1.0, 1.0):
+                wing_ang = ang + side * math.radians(38.0)
+                wing_pos = c_center + rad_dir * 0.35 + tan_dir * (side * 0.56)
+                bm_add_box(bm_chev, (1.55, 0.36, 0.14), loc=(wing_pos.x, wing_pos.y, 0.085), rot=(0, 0, wing_ang))
+
+        add_mesh_obj(f"BoostPad_{idx}_Base", bm_base, mats["steel_dark"], col)
+        add_mesh_obj(f"BoostPad_{idx}_CyanFrame", bm_frame, mats["neon_cyan"], col)
+        add_mesh_obj(f"BoostPad_{idx}_Chevrons", bm_chev, mats["neon_gold"], col)
+
+    # 4 Cardinal Sleek Low Jump Ramps (0, 90, 180, 270 deg) straddling R = 20.2 m
+    for idx, deg in enumerate((0.0, 90.0, 180.0, 270.0), start=1):
+        ang = math.radians(deg)
+        # Local frame: X = tangent (ramp travel CCW), Y = radial outward, Z = up
+        rot_z = ang + math.pi * 0.5
+        center = Vector((math.cos(ang) * 20.2, math.sin(ang) * 20.2, 0.0))
+        mat_xform = Matrix.Translation(center) @ Euler((0, 0, rot_z), "XYZ").to_matrix().to_4x4()
+
+        ramp_l = 6.2
+        ramp_w = 3.5
+        ramp_h = 1.55
+
+        bm_ramp = bmesh.new()
+        bm_side = bmesh.new()
+        bm_led = bmesh.new()
+
+        # Wedge deck (flush start at x=-ramp_l/2 z=0.02, peak at x=+ramp_l/2 z=ramp_h)
+        hl, hw = ramp_l * 0.5, ramp_w * 0.5
+        local_pts = [
+            Vector((-hl, -hw, 0.02)), Vector((+hl, -hw, 0.02)), Vector((+hl, -hw, ramp_h)),
+            Vector((-hl, +hw, 0.02)), Vector((+hl, +hw, 0.02)), Vector((+hl, +hw, ramp_h)),
+        ]
+        vs = [bm_ramp.verts.new(mat_xform @ p) for p in local_pts]
+        bm_ramp.faces.new((vs[0], vs[1], vs[2]))        # side -Y
+        bm_ramp.faces.new((vs[5], vs[4], vs[3]))        # side +Y
+        bm_ramp.faces.new((vs[0], vs[2], vs[5], vs[3])) # sloped deck
+        bm_ramp.faces.new((vs[1], vs[4], vs[5], vs[2])) # vertical back wall
+        bm_ramp.faces.new((vs[0], vs[3], vs[4], vs[1])) # bottom
+
+        # Dark structural side guards & underside support ribs
+        for side in (-1.0, 1.0):
+            y_off = side * (hw + 0.14)
+            p_side = [
+                Vector((-hl, y_off - 0.14, 0.0)), Vector((+hl, y_off - 0.14, 0.0)), Vector((+hl, y_off - 0.14, ramp_h + 0.12)),
+                Vector((-hl, y_off + 0.14, 0.0)), Vector((+hl, y_off + 0.14, 0.0)), Vector((+hl, y_off + 0.14, ramp_h + 0.12)),
+            ]
+            svs = [bm_side.verts.new(mat_xform @ p) for p in p_side]
+            bm_side.faces.new((svs[0], svs[1], svs[2]))
+            bm_side.faces.new((svs[5], svs[4], svs[3]))
+            bm_side.faces.new((svs[0], svs[2], svs[5], svs[3]))
+            bm_side.faces.new((svs[1], svs[4], svs[5], svs[2]))
+            bm_side.faces.new((svs[0], svs[3], svs[4], svs[1]))
+
+            # Glowing cyan edge rail strip along sloped edge
+            p_a = mat_xform @ Vector((-hl + 0.3, side * (hw + 0.24), 0.16))
+            p_b = mat_xform @ Vector((+hl - 0.1, side * (hw + 0.24), ramp_h + 0.06))
+            bm_add_strut(bm_led, p_a, p_b, radius=0.075, segs=6)
+
+        add_mesh_obj(f"JumpRamp_{idx}_Deck", bm_ramp, mats["ramp_metal"], col)
+        add_mesh_obj(f"JumpRamp_{idx}_Frame", bm_side, mats["steel_dark"], col)
+        add_mesh_obj(f"JumpRamp_{idx}_CyanTrim", bm_led, mats["neon_cyan"], col)
+
+
+# ---------------------------------------------------------------------------
+# Component 3: Circular Translucent Cyan Energy Barrier (4 Quadrant Arcs)
+# ---------------------------------------------------------------------------
+
+def build_energy_barrier(mats, col):
+    bm_base = bmesh.new()
     bm_glass = bmesh.new()
-    bm_curb_r = bmesh.new()
-    bm_curb_w = bmesh.new()
-    bm_fascia_c = bmesh.new()
-    bm_fascia_g = bmesh.new()
+    bm_neon = bmesh.new()
+    bm_posts = bmesh.new()
 
-    apothem = 23.60
-    side_len = 2.0 * apothem * math.tan(math.pi / 8.0)  # ~19.55m
+    r_bar = 30.25
+    tunnel_half_deg = 9.5  # Clear opening at each 45/135/225/315 deg launch tunnel
 
-    # Side indices 0..7 around octagon: 0=North (+Y), 2=East (+X), 4=South (-Y Gateway!), 6=West (-X)
-    for i in range(8):
-        ang_deg = 90.0 - i * 45.0  # 0->90(+Y), 2->0(+X), 4->-90(-Y), 6->180(-X)
-        rad = math.radians(ang_deg)
-        nx, ny = math.cos(rad), math.sin(rad)
-        tx, ty = -ny, nx
-        wall_rot_z = ang_deg - 90.0  # local X along wall, local Y pointing radially outward
+    # 4 quadrant barrier arcs centered at 0, 90, 180, 270 deg
+    for q_center in (0.0, 90.0, 180.0, 270.0):
+        d0 = q_center - 45.0 + tunnel_half_deg
+        d1 = q_center + 45.0 - tunnel_half_deg
+        a0, a1 = math.radians(d0), math.radians(d1)
 
-        is_gateway = (i == 4)
-        if not is_gateway:
-            # Lower armored inner crash wall
-            bm_add_box(
-                bm_wall_ti,
-                (side_len + 0.4, 1.45, 2.0),
-                loc=(nx * apothem, ny * apothem, 1.0),
-                rot_deg=(0, 0, wall_rot_z),
-                bevel_w=0.08,
-            )
-            # Glowing trackside LED strip along wall top lip
-            bm_add_box(
-                bm_fascia_c,
-                (side_len - 0.6, 0.25, 0.22),
-                loc=(nx * (apothem - 0.65), ny * (apothem - 0.65), 1.88),
-                rot_deg=(0, 0, wall_rot_z),
-            )
-            # Transparent cyan energy safety barrier glass above wall
-            bm_add_box(
-                bm_glass,
-                (side_len - 0.8, 0.14, 1.65),
-                loc=(nx * (apothem - 0.15), ny * (apothem - 0.15), 2.82),
-                rot_deg=(0, 0, wall_rot_z),
-            )
-            # Top metallic glass rail cap
-            bm_add_box(
-                bm_wall_ti,
-                (side_len - 0.5, 0.34, 0.18),
-                loc=(nx * (apothem - 0.15), ny * (apothem - 0.15), 3.70),
-                rot_deg=(0, 0, wall_rot_z),
-                bevel_w=0.03,
-            )
+        # Solid dark steel base rail (Z = 0..0.48 m)
+        bm_add_arc_ring(bm_base, r_bar - 0.30, r_bar + 0.35, 0.0, 0.48, a0, a1, segs=20)
+        # Translucent glowing cyan glass shield wall (Z = 0.48..3.35 m)
+        bm_add_arc_ring(bm_glass, r_bar - 0.08, r_bar + 0.08, 0.48, 3.38, a0, a1, segs=20)
+        # Bright glowing cyan top energy bar & bottom LED line
+        bm_add_arc_ring(bm_neon, r_bar - 0.14, r_bar + 0.14, 3.34, 3.56, a0, a1, segs=20)
+        bm_add_arc_ring(bm_neon, r_bar - 0.32, r_bar - 0.18, 0.24, 0.42, a0, a1, segs=20)
 
-            # Alternating Red & White F1/WatchCar Racing Apex Curbs at inner wall base
-            n_curbs = 12
-            curb_seg = (side_len - 1.2) / n_curbs
-            for k in range(n_curbs):
-                u = -0.5 * (side_len - 1.2) + (k + 0.5) * curb_seg
-                cx = nx * (apothem - 1.15) + tx * u
-                cy = ny * (apothem - 1.15) + ty * u
-                target_bm = bm_curb_r if k % 2 == 0 else bm_curb_w
-                bm_add_box(target_bm, (curb_seg - 0.04, 0.85, 0.16), loc=(cx, cy, 0.08), rot_deg=(0, 0, wall_rot_z), bevel_w=0.03)
+        # Vertical steel energy pylon dividers along the quadrant (5 posts per arc)
+        for p_i in range(5):
+            pa = a0 + (a1 - a0) * (p_i / 4.0)
+            px, py = math.cos(pa) * r_bar, math.sin(pa) * r_bar
+            bm_add_box(bm_posts, (0.52, 0.42, 3.72), loc=(px, py, 1.86), rot=(0, 0, pa))
+            # Thin glowing cyan strip on inner face of post
+            gx, gy = math.cos(pa) * (r_bar - 0.26), math.sin(pa) * (r_bar - 0.26)
+            bm_add_box(bm_neon, (0.08, 0.14, 2.95), loc=(gx, gy, 1.92), rot=(0, 0, pa))
 
-            # 3-Tier Elevated Spectator Grandstands behind the barrier wall (exact octagon miter width per radius!)
-            has_podium = i in (0, 2, 6)
-            oct_tan = math.tan(math.pi / 8.0)
-            for tier in range(3):
-                r_tier = apothem + 2.8 + tier * 2.55
-                z_tier = 2.6 + tier * 2.05
-                w_tier = 2.0 * r_tier * oct_tan - 0.15
-                # Dark structural riser step
-                bm_add_box(
-                    bm_wall_dk,
-                    (w_tier, 2.5, 1.8),
-                    loc=(nx * r_tier, ny * r_tier, z_tier - 0.85),
-                    rot_deg=(0, 0, wall_rot_z),
-                    bevel_w=0.06,
-                )
-                # Tier seating bank
-                bm_add_box(
-                    bm_seats,
-                    (w_tier - 0.5, 1.85, 0.42),
-                    loc=(nx * (r_tier + 0.1), ny * (r_tier + 0.1), z_tier + 0.15),
-                    rot_deg=(0, 0, wall_rot_z),
-                    bevel_w=0.04,
-                )
-                # Glowing front fascia LED ticker strip (alternating cyan / gold)
-                strip_bm = bm_fascia_g if tier == 1 else bm_fascia_c
-                bm_add_box(
-                    strip_bm,
-                    (w_tier - 0.4, 0.18, 0.24),
-                    loc=(nx * (r_tier - 1.26), ny * (r_tier - 1.26), z_tier - 0.05),
-                    rot_deg=(0, 0, wall_rot_z),
-                )
+    add_mesh_obj("EnergyBarrier_Base", bm_base, mats["steel_dark"], col)
+    add_mesh_obj("EnergyBarrier_Glass", bm_glass, mats["barrier_glass"], col)
+    add_mesh_obj("EnergyBarrier_CyanTrim", bm_neon, mats["neon_cyan"], col)
+    add_mesh_obj("EnergyBarrier_Pylons", bm_posts, mats["shell_silver"], col)
 
-            # Rear angled stadium outer armor wall & structural fin buttresses (exact octagon width!)
-            r_back = apothem + 9.4
-            w_back = 2.0 * r_back * oct_tan + 0.4
-            bm_add_box(
-                bm_wall_ti,
-                (w_back, 1.15, 10.6),
-                loc=(nx * r_back, ny * r_back, 4.8),
-                rot_deg=(12.0, 0, wall_rot_z),
-                bevel_w=0.10,
-            )
-            # Glowing top crown rim along outer stadium wall
-            w_crown = 2.0 * (r_back + 0.9) * oct_tan + 0.3
-            bm_add_box(
-                bm_fascia_c,
-                (w_crown, 0.42, 0.30),
-                loc=(nx * (r_back + 0.9), ny * (r_back + 0.9), 10.05),
-                rot_deg=(0, 0, wall_rot_z),
-            )
-            # 3 Sculpted exterior architectural buttress ribs per grandstand wall
-            for u in (-7.2, 0.0, 7.2):
-                if has_podium and abs(u) < 1.0:
-                    continue
-                bx = nx * (r_back + 1.1) + tx * u
-                by = ny * (r_back + 1.1) + ty * u
-                bm_add_box(
-                    bm_wall_dk,
-                    (1.1, 2.8, 11.2),
-                    loc=(bx, by, 5.1),
-                    rot_deg=(14.0, 0, wall_rot_z),
-                    bevel_w=0.08,
-                )
-        else:
-            # South Gateway side (i == 4): Split crash wall leaving 8.8m wide central entrance!
-            for sx in (-6.85, 6.85):
-                bm_add_box(bm_wall_ti, (5.8, 1.5, 2.2), loc=(sx, -apothem, 1.1), bevel_w=0.08)
-                bm_add_box(bm_fascia_c, (5.4, 0.22, 0.22), loc=(sx, -apothem + 0.68, 1.98))
-                bm_add_box(bm_glass, (5.2, 0.14, 1.55), loc=(sx, -apothem + 0.1, 2.95))
-            # Sculpted Double-Ribbed Grand Watch Car Gateway Portal Arch!
-            for sx in (-4.65, 4.65):
-                bm_add_box(bm_wall_ti, (1.65, 2.8, 7.2), loc=(sx, -apothem, 3.6), bevel_w=0.10)
-                bm_add_box(bm_wall_dk, (2.1, 3.3, 1.2), loc=(sx, -apothem, 0.6), bevel_w=0.08)
-                bm_add_box(bm_fascia_c, (0.28, 2.9, 6.4), loc=(sx - math.copysign(0.78, sx), -apothem, 3.4))
-                bm_add_box(bm_fascia_g, (0.30, 0.40, 6.4), loc=(sx, -apothem - 1.38, 3.6))
-            # Chamfered overhead gateway bridge & digital marquee frame
-            bm_add_box(bm_wall_ti, (11.6, 3.0, 1.7), loc=(0, -apothem, 7.45), bevel_w=0.12)
-            bm_add_box(bm_wall_dk, (9.4, 3.25, 1.15), loc=(0, -apothem, 7.55), bevel_w=0.06)
-            bm_add_box(bm_fascia_g, (9.6, 0.24, 0.28), loc=(0, -apothem - 1.56, 8.20))
-            bm_add_box(bm_fascia_c, (9.6, 0.24, 0.28), loc=(0, -apothem - 1.56, 6.72))
-            bm_add_box(bm_fascia_c, (9.6, 0.24, 0.28), loc=(0, -apothem + 1.56, 7.50))
 
-    # 8 Corner Structural Pylons between octagon sides
-    corner_r = apothem / math.cos(math.pi / 8.0)  # ~25.55m
-    for i in range(8):
-        ang = i * 45.0 + 22.5
-        rad = math.radians(ang)
-        cx, cy = math.cos(rad) * corner_r, math.sin(rad) * corner_r
-        bm_add_box(bm_wall_ti, (2.1, 2.1, 5.2), loc=(cx, cy, 2.6), rot_deg=(0, 0, ang), bevel_w=0.10)
-        bm_add_box(bm_fascia_c, (1.6, 1.6, 0.35), loc=(cx, cy, 5.32), rot_deg=(0, 0, ang))
+# ---------------------------------------------------------------------------
+# Component 4: 4 Diagonal Master Control Podiums & Vehicle Launch Tunnels
+# ---------------------------------------------------------------------------
 
-    add_mesh_obj("Stadium_Walls_Titanium", bm_wall_ti, mats["titanium"], c_stands)
-    add_mesh_obj("Stadium_Structure_Dark", bm_wall_dk, mats["titanium_dark"], c_stands)
-    add_mesh_obj("Stadium_Grandstand_Seats", bm_seats, mats["seat_navy"], c_stands)
-    add_mesh_obj("Stadium_Energy_Barriers", bm_glass, mats["barrier_glass"], c_stands)
-    add_mesh_obj("Track_Curbs_Red", bm_curb_r, mats["curb_red"], c_stands)
-    add_mesh_obj("Track_Curbs_White", bm_curb_w, mats["curb_white"], c_stands)
-    add_mesh_obj("Stadium_Fascia_Cyan", bm_fascia_c, mats["neon_cyan"], c_stands)
-    add_mesh_obj("Stadium_Fascia_Gold", bm_fascia_g, mats["neon_gold"], c_stands)
+def build_master_podiums_and_tunnels(mats, col):
+    # Match exact anime concept colors:
+    # NE (45 deg): Crimson-Red podium + Gold-Amber tunnel
+    # NW (135 deg): Cyan-Blue podium + Cyan tunnel
+    # SW (225 deg): Ice-Cyan podium + Cyan tunnel
+    # SE (315 deg): Golden-Yellow podium + Gold-Amber tunnel
+    specs = [
+        (1, 135.0, "NW_Cyan", mats["neon_cyan"], mats["podium_glass_cyan"], mats["neon_cyan"]),
+        (2, 45.0, "NE_Red", mats["neon_red"], mats["podium_glass_red"], mats["neon_gold"]),
+        (3, 315.0, "SE_Gold", mats["neon_gold"], mats["podium_glass_gold"], mats["neon_gold"]),
+        (4, 225.0, "SW_Ice", mats["neon_ice"], mats["podium_glass_cyan"], mats["neon_cyan"]),
+    ]
 
-    # =========================================================================
-    # 3. SWEEPING CURVED ROOF ARCHES, FLOODLIGHTS & HOLOGRAPHIC JUMBOTRON RING
-    # =========================================================================
-    c_roof = make_collection("03_Stadium_Arches_Roof", root_col)
+    for idx, deg, tag, pod_neon, pod_glass, tun_neon in specs:
+        ang = math.radians(deg)
+        # Local frame at R = 32.8 m: +X points radially OUTWARD, -X faces ARENA CENTER
+        origin = Vector((math.cos(ang) * 32.8, math.sin(ang) * 32.8, 0.0))
+        xform = Matrix.Translation(origin) @ Euler((0, 0, ang), "XYZ").to_matrix().to_4x4()
 
-    bm_arches = bmesh.new()
-    bm_arch_led = bmesh.new()
-    bm_flood_housing = bmesh.new()
-    bm_flood_lens = bmesh.new()
+        def local_box(bm, size, lpos):
+            m = xform @ Matrix.Translation(lpos) @ Matrix.Diagonal((*size, 1.0))
+            bmesh.ops.create_cube(bm, size=1.0, matrix=m)
+
+        def local_cyl(bm, r1, r2, h, lpos, segs=28):
+            m = xform @ Matrix.Translation(lpos)
+            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=segs, radius1=r1, radius2=r2, depth=h, matrix=m)
+
+        bm_shell = bmesh.new()
+        bm_dark = bmesh.new()
+        bm_tneon = bmesh.new()
+        bm_pneon = bmesh.new()
+        bm_glass = bmesh.new()
+
+        # --- Lower Car Launch Tunnel (Z = 0..4.5 m) ---
+        # Left & right thick armored tunnel portal piers (opening width = 6.2 m clear)
+        for side in (-1.0, 1.0):
+            local_box(bm_shell, (5.2, 1.85, 4.4), (0.6, side * 4.0, 2.2))
+            local_box(bm_dark, (6.2, 0.7, 3.8), (1.4, side * 3.1, 1.9))
+            # Glowing tunnel inner wall strip
+            local_box(bm_tneon, (5.6, 0.14, 0.28), (1.2, side * 2.75, 0.55))
+            local_box(bm_tneon, (5.6, 0.14, 0.22), (1.2, side * 2.75, 3.45))
+            # Glowing front portal vertical light edge
+            local_box(bm_tneon, (0.24, 0.22, 3.55), (-1.95, side * 3.05, 1.95))
+
+        # Tunnel top lintel beam + recessed interior ceiling & dark launch floor
+        local_box(bm_shell, (5.6, 9.8, 1.15), (0.6, 0.0, 4.55))
+        local_box(bm_dark, (6.4, 6.2, 0.35), (1.5, 0.0, 3.85))
+        local_box(bm_dark, (7.0, 6.6, 0.16), (1.2, 0.0, 0.02))
+        local_box(bm_dark, (0.6, 6.2, 4.0), (4.4, 0.0, 2.0))  # tunnel back shutter door
+        # Glowing front top portal light bar
+        local_box(bm_tneon, (0.24, 6.3, 0.24), (-1.95, 0.0, 3.82))
+
+        # --- Elevated Master Control Podium Deck (Z = 5.15..5.95 m) ---
+        # Main cantilevered white-silver deck jutting slightly over tunnel mouth
+        local_box(bm_shell, (6.2, 9.2, 0.78), (0.9, 0.0, 5.52))
+        local_box(bm_dark, (5.6, 8.6, 0.38), (0.9, 0.0, 5.02))
+        # Side architectural wing shoulders connecting podium into stadium tier
+        for side in (-1.0, 1.0):
+            local_box(bm_shell, (4.8, 1.2, 1.6), (2.2, side * 4.9, 5.4))
+
+        # Circular glowing Master Standing Pad on podium deck
+        local_cyl(bm_dark, 2.25, 2.15, 0.18, (0.4, 0.0, 5.96), segs=32)
+        local_cyl(bm_pneon, 1.75, 1.75, 0.12, (0.4, 0.0, 6.04), segs=32)
+
+        # Curved U-shaped Transparent Glass Railing + Colored Glowing Top Rail
+        # Front glass panel + two side glass wings
+        local_box(bm_glass, (0.14, 7.6, 1.65), (-2.05, 0.0, 6.72))
+        for side in (-1.0, 1.0):
+            local_box(bm_glass, (4.6, 0.14, 1.65), (0.25, side * 3.82, 6.72))
+            # Corner metal railing posts
+            local_box(bm_dark, (0.28, 0.28, 1.80), (-2.05, side * 3.82, 6.78))
+            local_box(bm_dark, (0.28, 0.28, 1.80), (2.55, side * 3.82, 6.78))
+            # Glowing team-colored side top rail
+            local_box(bm_pneon, (4.7, 0.20, 0.18), (0.25, side * 3.82, 7.60))
+        # Glowing team-colored front top rail & lower deck trim
+        local_box(bm_pneon, (0.22, 7.8, 0.20), (-2.05, 0.0, 7.60))
+        local_box(bm_pneon, (0.18, 8.4, 0.16), (-2.18, 0.0, 5.60))
+
+        add_mesh_obj(f"MasterPodium_{idx}_{tag}_Shell", bm_shell, mats["shell_white"], col)
+        add_mesh_obj(f"MasterPodium_{idx}_{tag}_Dark", bm_dark, mats["steel_dark"], col)
+        add_mesh_obj(f"LaunchTunnel_{idx}_{tag}_Glow", bm_tneon, tun_neon, col)
+        add_mesh_obj(f"MasterPodium_{idx}_{tag}_Neon", bm_pneon, pod_neon, col)
+        add_mesh_obj(f"MasterPodium_{idx}_{tag}_Glass", bm_glass, pod_glass, col)
+
+
+# ---------------------------------------------------------------------------
+# Component 5: 2-Tier Curved Stadium Bleacher Grandstands
+# ---------------------------------------------------------------------------
+
+def build_stadium_grandstands(mats, col):
+    bm_steps = bmesh.new()
+    bm_seats = bmesh.new()
+    bm_fascia = bmesh.new()
+    bm_led = bmesh.new()
+
+    # Lower Tier: 4 curved quadrants between the 4 diagonal Master Podiums
+    # (clear +/-12.5 deg at 45, 135, 225, 315 so Master Podiums sit cleanly!)
+    lower_rows = 6
+    for q_center in (0.0, 90.0, 180.0, 270.0):
+        # Split each quadrant into 3 seat sections separated by radial concrete stair aisles
+        sections = [(-32.0, -13.0), (-9.5, 9.5), (13.0, 32.0)]
+        a_full0 = math.radians(q_center - 33.0)
+        a_full1 = math.radians(q_center + 33.0)
+        # Concrete stepped risers
+        for row in range(lower_rows):
+            r_in = 31.2 + row * 1.10
+            r_out = r_in + 1.15
+            z_top = 3.2 + row * 0.85
+            bm_add_arc_ring(bm_steps, r_in, r_out, z_top - 0.90, z_top, a_full0, a_full1, segs=18)
+            # Seat rows inside each section
+            for (sd0, sd1) in sections:
+                sa0 = math.radians(q_center + sd0)
+                sa1 = math.radians(q_center + sd1)
+                bm_add_arc_ring(bm_seats, r_in + 0.16, r_out - 0.18, z_top, z_top + 0.44, sa0, sa1, segs=7)
+
+    # Mid-Concourse White Fascia Ring wrapping full 360 deg (R = 37.8..39.0 m, Z = 8.0..9.8 m)
+    bm_add_ring(bm_fascia, 37.7, 39.2, 7.6, 9.8, segs=72)
+    # Glowing cyan accent strips embedded around the mid-concourse fascia
+    for k in range(24):
+        a0 = math.radians(k * 15.0 + 3.0)
+        a1 = math.radians(k * 15.0 + 12.0)
+        bm_add_arc_ring(bm_led, 37.55, 37.78, 8.75, 9.15, a0, a1, segs=4)
+
+    # Upper Tier: Full 360-degree stadium bowl divided into 12 bays between the 12 roof ribs!
+    upper_rows = 7
+    bm_add_ring(bm_steps, 38.8, 46.8, 9.4, 9.9, segs=72)
+    for row in range(upper_rows):
+        r_in = 39.0 + row * 1.05
+        r_out = r_in + 1.12
+        z_top = 9.9 + row * 0.86
+        bm_add_ring(bm_steps, r_in, r_out, z_top - 0.90, z_top, segs=72)
+        for bay in range(12):
+            ba0 = math.radians(bay * 30.0 + 4.5)
+            ba1 = math.radians(bay * 30.0 + 25.5)
+            bm_add_arc_ring(bm_seats, r_in + 0.16, r_out - 0.18, z_top, z_top + 0.45, ba0, ba1, segs=6)
+
+    # Upper perimeter gallery walkway wall
+    bm_add_ring(bm_fascia, 46.2, 47.2, 15.2, 16.8, segs=72)
+
+    add_mesh_obj("Stadium_Grandstand_Steps", bm_steps, mats["seat_concrete"], col)
+    add_mesh_obj("Stadium_Grandstand_Seats", bm_seats, mats["seat_grey"], col)
+    add_mesh_obj("Stadium_Concourse_Fascia", bm_fascia, mats["shell_white"], col)
+    add_mesh_obj("Stadium_Concourse_CyanLED", bm_led, mats["neon_cyan"], col)
+
+
+# ---------------------------------------------------------------------------
+# Component 6: Pearl-White Curved Dome Roof, 12 Buttress Ribs, Steel Trusses,
+#              Exterior Facade & Grand Hexagonal Main Entrance (View 04!)
+# ---------------------------------------------------------------------------
+
+def build_stadium_dome_and_exterior(mats, col):
+    bm_plaza = bmesh.new()
+    bm_ext_white = bmesh.new()
+    bm_ext_silver = bmesh.new()
+    bm_ext_dark = bmesh.new()
+    bm_ext_neon = bmesh.new()
+    bm_roof_shell = bmesh.new()
+    bm_ribs = bmesh.new()
+    bm_truss = bmesh.new()
+
+    # 1. Wide circular stepped concrete base plaza (R = 54.0 m)
+    bm_add_ring(bm_plaza, 30.0, 54.5, -0.80, 0.0, segs=96)
+    bm_add_ring(bm_plaza, 48.0, 53.5, 0.0, 0.35, segs=96)
+
+    # 2. Multi-tier Sculpted Exterior Facade (R = 46.6..49.8 m, Z = 0..14.6 m)
+    # Leave a clean entrance cutout around 270 deg (-Y front) for the Main Entrance Arch!
+    # Lower armored skirt (Z = 0.35..5.6 m)
+    ext_lower_prof = [(47.0, 0.35), (49.8, 0.35), (49.6, 3.8), (48.8, 5.4), (47.0, 5.4)]
+    bm_add_revolved_profile(bm_ext_white, ext_lower_prof, math.radians(-80.0), math.radians(260.0), segs=64)
+    # Mid dark recessed louvre band (Z = 5.4..12.4 m)
+    bm_add_ring(bm_ext_dark, 46.6, 48.2, 5.2, 13.4, segs=72)
+    # Horizontal silver structural ribs across exterior louvres
+    for z_band in (6.4, 7.8, 9.0, 11.4, 12.6):
+        bm_add_ring(bm_ext_silver, 47.8, 48.7, z_band, z_band + 0.45, segs=72)
+    # Iconic continuous glowing cyan neon band wrapping 360 deg at Z = 9.7..10.4 m!
+    bm_add_ring(bm_ext_neon, 48.1, 48.95, 9.75, 10.45, segs=72)
+    # Lower horizontal recessed cyan light vents between buttresses
+    for bay in range(12):
+        if bay == 9:  # Skip front entrance bay (270 deg)
+            continue
+        ba0 = math.radians(bay * 30.0 + 7.0)
+        ba1 = math.radians(bay * 30.0 + 23.0)
+        bm_add_arc_ring(bm_ext_neon, 49.45, 49.85, 2.75, 3.25, ba0, ba1, segs=6)
+        bm_add_arc_ring(bm_ext_neon, 48.65, 49.05, 5.55, 5.95, ba0, ba1, segs=6)
+
+    # 3. Sleek Pearl-White Curved Dome Roof Canopy (R = 41.8..51.0 m, Z = 13.8..21.8 m)
+    # Slim outer dome collar leaving a wide circular open-sky oculus (R = 41.8 m) so ALL 4 Master Podiums
+    # and both bleacher tiers are brightly lit & clearly visible from Hero Aerial and Top-Down views!
+    dome_profile = [
+        (50.8, 13.8),
+        (50.4, 16.0),
+        (48.8, 18.4),
+        (46.2, 20.3),
+        (43.6, 21.4),
+        (41.8, 21.7),
+        (41.8, 20.5),
+        (43.8, 20.2),
+        (46.6, 18.8),
+        (48.6, 16.2),
+        (48.8, 13.8),
+    ]
+    bm_add_revolved_profile(bm_roof_shell, dome_profile, 0.0, 2.0 * math.pi, segs=72)
+
+    # Inner circular roof tension truss ring around wide oculus (R = 40.6..42.0 m, Z = 20.2..21.8 m)
+    bm_add_ring(bm_ext_silver, 40.6, 42.0, 21.30, 21.85, segs=72)
+    bm_add_ring(bm_ext_silver, 40.6, 41.7, 20.05, 20.48, segs=72)
+    # Diagonal steel space-frame truss struts around the inner oculus ring
+    n_oc = 60
+    for i in range(n_oc):
+        a0 = (i / n_oc) * 2.0 * math.pi
+        a1 = ((i + 1) / n_oc) * 2.0 * math.pi
+        p_b0 = (math.cos(a0) * 41.0, math.sin(a0) * 41.0, 20.25)
+        p_t0 = (math.cos(a0) * 41.0, math.sin(a0) * 41.0, 21.55)
+        p_b1 = (math.cos(a1) * 41.0, math.sin(a1) * 41.0, 20.25)
+        p_t1 = (math.cos(a1) * 41.0, math.sin(a1) * 41.0, 21.55)
+        bm_add_strut(bm_truss, p_b0, p_t0, radius=0.14, segs=6)
+        bm_add_strut(bm_truss, p_b0, p_t1, radius=0.12, segs=6)
+
+    # 4. 12 Iconic Pearl-White Curved Armored Buttress Roof Ribs + Steel Truss Ladders
+    # Spaced every 30 deg: 15, 45, 75, ... so bay centered at 270 deg (-Y) cleanly frames the Main Entrance!
+    rib_curve = [
+        (52.2, 0.2),
+        (52.0, 5.5),
+        (51.6, 11.2),
+        (51.0, 15.6),
+        (49.4, 18.8),
+        (46.8, 20.9),
+        (43.8, 22.0),
+        (40.5, 22.2),
+    ]
+    inner_truss_curve = [
+        (50.4, 0.4),
+        (50.2, 5.5),
+        (49.8, 11.0),
+        (49.2, 15.0),
+        (47.4, 17.8),
+        (45.0, 19.6),
+        (42.6, 20.4),
+        (40.6, 20.5),
+    ]
+
+    for k in range(12):
+        ang = math.radians(k * 30.0 + 15.0)
+        ca, sa = math.cos(ang), math.sin(ang)
+        tx, ty = -sa, ca
+
+        # Heavy sculpted pearl-white main rib beam
+        bm_add_swept_rib(bm_ribs, rib_curve, half_width=1.18, thickness=1.45, angle=ang)
+
+        # Glowing cyan vertical energy slot on outer face of each buttress pier (Z = 4.2..9.6 m)
+        gx, gy = ca * 52.58, sa * 52.58
+        bm_add_box(bm_ext_neon, (0.28, 0.92, 4.8), loc=(gx, gy, 7.0), rot=(0, 0, ang))
+        # Buttress foot plinth anchor block
+        fx, fy = ca * 52.3, sa * 52.3
+        bm_add_box(bm_ext_silver, (2.6, 3.0, 1.4), loc=(fx, fy, 0.7), rot=(0, 0, ang))
+
+        # Open metallic side steel truss ladders flanking the rib!
+        for side in (-1.0, 1.0):
+            lat = side * 1.45
+            for s_i in range(len(rib_curve) - 1):
+                ro0, zo0 = rib_curve[s_i]
+                ro1, zo1 = rib_curve[s_i + 1]
+                ri0, zi0 = inner_truss_curve[s_i]
+                ri1, zi1 = inner_truss_curve[s_i + 1]
+
+                po0 = (ca * ro0 + tx * lat, sa * ro0 + ty * lat, zo0)
+                po1 = (ca * ro1 + tx * lat, sa * ro1 + ty * lat, zo1)
+                pi0 = (ca * ri0 + tx * lat, sa * ri0 + ty * lat, zi0)
+                pi1 = (ca * ri1 + tx * lat, sa * ri1 + ty * lat, zi1)
+
+                bm_add_strut(bm_truss, po0, po1, radius=0.14, segs=6)
+                bm_add_strut(bm_truss, pi0, pi1, radius=0.14, segs=6)
+                bm_add_strut(bm_truss, po0, pi0, radius=0.11, segs=6)
+                bm_add_strut(bm_truss, po0, pi1, radius=0.10, segs=6)
+
+    # 5. Grand Hexagonal Sci-Fi Main Entrance Gateway (at 270 deg / -Y front, matching View 04!)
+    ent_ang = math.radians(270.0)
+    ent_origin = Vector((0.0, -50.6, 0.0))
+    ent_xform = Matrix.Translation(ent_origin) @ Euler((0, 0, ent_ang), "XYZ").to_matrix().to_4x4()
+
+    def ebox(bm, size, lpos, lrot=(0, 0, 0)):
+        m = ent_xform @ Matrix.Translation(lpos) @ Euler(lrot, "XYZ").to_matrix().to_4x4() @ Matrix.Diagonal((*size, 1.0))
+        bmesh.ops.create_cube(bm, size=1.0, matrix=m)
+
+    # Outer monumental hexagonal arch shoulders + lintel (local +X is outward toward viewer!)
+    for side in (-1.0, 1.0):
+        # Outer angled heavy white arch leg
+        ebox(bm_ext_white, (4.8, 2.8, 9.2), (1.4, side * 7.6, 4.6), (side * math.radians(16.0), 0, 0))
+        # Inner framed portal pier
+        ebox(bm_ext_silver, (5.2, 2.0, 6.4), (2.2, side * 5.0, 3.2))
+        # Glowing cyan side chevron accents on archway
+        ebox(bm_ext_neon, (0.35, 0.45, 5.2), (4.85, side * 5.0, 3.1))
+        ebox(bm_ext_neon, (0.35, 0.35, 6.6), (3.85, side * 7.3, 4.8), (side * math.radians(16.0), 0, 0))
+
+    # Top monumental bridge lintel & inner portal hood
+    ebox(bm_ext_white, (5.2, 13.6, 2.6), (1.4, 0.0, 9.8))
+    ebox(bm_ext_silver, (5.6, 11.4, 1.8), (2.2, 0.0, 6.8))
+    # Glowing cyan top arch neon outline
+    ebox(bm_ext_neon, (0.35, 10.6, 0.38), (5.02, 0.0, 6.5))
+    ebox(bm_ext_neon, (0.35, 11.8, 0.36), (4.02, 0.0, 9.4))
+    # Glowing cyan interior foyer floor & back wall glow
+    ebox(bm_ext_neon, (6.2, 8.2, 0.16), (0.8, 0.0, 0.55))
+    ebox(bm_ext_neon, (0.35, 8.2, 5.4), (-1.8, 0.0, 3.3))
+    # Stepped entrance stairs leading up into foyer
+    for step_i in range(4):
+        ebox(bm_plaza, (1.1, 8.4, 0.20), (4.6 - step_i * 0.75, 0.0, 0.10 + step_i * 0.15))
+
+    add_mesh_obj("Stadium_Plaza_Base", bm_plaza, mats["concrete_plaza"], col)
+    add_mesh_obj("Stadium_Exterior_WhiteShell", bm_ext_white, mats["shell_white"], col, smooth=True)
+    add_mesh_obj("Stadium_Exterior_SilverTrim", bm_ext_silver, mats["shell_silver"], col)
+    add_mesh_obj("Stadium_Exterior_DarkLouvres", bm_ext_dark, mats["steel_dark"], col)
+    add_mesh_obj("Stadium_Exterior_CyanNeon", bm_ext_neon, mats["neon_cyan"], col)
+    add_mesh_obj("Stadium_Dome_RoofShell", bm_roof_shell, mats["shell_white"], col, smooth=True)
+    add_mesh_obj("Stadium_Dome_12Ribs", bm_ribs, mats["shell_white"], col)
+    add_mesh_obj("Stadium_Steel_Trusses", bm_truss, mats["steel_truss"], col)
+
+
+# ---------------------------------------------------------------------------
+# Component 7: Floating Circular Holographic Jumbotron Ring & Cables
+# ---------------------------------------------------------------------------
+
+def build_jumbotron_ring(mats, col):
+    bm_frame = bmesh.new()
+    bm_screen = bmesh.new()
+    bm_neon = bmesh.new()
     bm_cables = bmesh.new()
 
-    # 4 Colossal Curved Cantilevered Roof Arches springing from the 4 diagonal corners (45, 135, 225, 315)
-    for ang_deg in (45.0, 135.0, 225.0, 315.0):
-        rad = math.radians(ang_deg)
-        ux, uy = math.cos(rad), math.sin(rad)
-        tx, ty = -uy, ux
+    r_in, r_out = 9.4, 10.4
+    z_bot, z_top = 20.6, 24.0
 
-        # Main graceful parabolic arch spine from outer plinth (R=35.2, Z=0) up & inward to (R=15.5, Z=20.2)
-        pts_main = []
-        pts_led = []
-        n_seg = 16
-        for s in range(n_seg + 1):
-            t = s / float(n_seg)
-            # Sweeps outward slightly at base, climbs steeply, then curves elegantly inward over arena
-            r_s = 35.4 - 20.2 * (t ** 1.22) + 2.4 * math.sin(t * math.pi)
-            z_s = 0.0 + 21.0 * math.sin(t * math.pi * 0.56)
-            pts_main.append(Vector((ux * r_s, uy * r_s, z_s)))
-            pts_led.append(Vector((ux * (r_s - 0.72), uy * (r_s - 0.72), z_s - 0.35)))
+    # Upper & lower dark steel structural bezel rings
+    bm_add_ring(bm_frame, r_in - 0.16, r_out + 0.16, z_bot, z_bot + 0.44, segs=64)
+    bm_add_ring(bm_frame, r_in - 0.16, r_out + 0.16, z_top - 0.44, z_top, segs=64)
 
-        bm_add_swept_tube(bm_arches, pts_main, radius_x=0.82, radius_z=0.68, segs=8)
-        bm_add_swept_tube(bm_arch_led, pts_led[2:], radius_x=0.14, radius_z=0.14, segs=6)
+    # Double-sided holographic cyan display drum (inner & outer glowing screens)
+    bm_add_ring(bm_screen, r_in, r_out, z_bot + 0.44, z_top - 0.44, segs=64)
 
-        # Twin side diagonal stabilization braces at arch base
-        base_anchor = pts_main[4]
-        for side_s in (-3.2, 3.2):
-            foot = Vector((ux * 34.5 + tx * side_s, uy * 34.5 + ty * side_s, 0.2))
-            bm_add_swept_tube(bm_arches, [foot, base_anchor], radius_x=0.36, radius_z=0.36, segs=6)
+    # Bright cyan geometric tech circuit lines & panel dividers on screen
+    bm_add_ring(bm_neon, r_in - 0.06, r_out + 0.06, z_bot + 0.44, z_bot + 0.60, segs=64)
+    bm_add_ring(bm_neon, r_in - 0.06, r_out + 0.06, z_top - 0.60, z_top - 0.44, segs=64)
+    for k in range(12):
+        ang = math.radians(k * 30.0)
+        ca, sa = math.cos(ang), math.sin(ang)
+        bm_add_box(bm_frame, (1.25, 0.22, 3.45), loc=(ca * 9.9, sa * 9.9, 22.3), rot=(0, 0, ang))
+        # Mid-screen geometric neon circuit bars
+        a0 = math.radians(k * 30.0 + 4.0)
+        a1 = math.radians(k * 30.0 + 26.0)
+        z_mid = 22.0 if (k % 2 == 0) else 22.6
+        bm_add_arc_ring(bm_neon, r_out - 0.02, r_out + 0.08, z_mid, z_mid + 0.22, a0, a1, segs=5)
+        bm_add_arc_ring(bm_neon, r_in - 0.08, r_in + 0.02, z_mid, z_mid + 0.22, a0, a1, segs=5)
 
-        # Twin Angled Stadium LED Floodlight Pods mounted near arch tip
-        tip = pts_main[-1]
-        for side_s in (-2.0, 2.0):
-            pod_pos = tip + Vector((tx * side_s, ty * side_s, -0.8))
-            bm_add_box(bm_flood_housing, (2.6, 1.35, 1.0), loc=pod_pos, rot_deg=(28.0, 0, ang_deg - 90.0), bevel_w=0.06)
-            lens_pos = pod_pos - Vector((ux * 0.52, uy * 0.52, 0.35))
-            bm_add_box(bm_flood_lens, (2.25, 0.30, 0.72), loc=lens_pos, rot_deg=(28.0, 0, ang_deg - 90.0))
+    # 4 Thin Steel Suspension Cables rising cleanly to upper oculus ring
+    for deg in (45.0, 135.0, 225.0, 315.0):
+        ang = math.radians(deg)
+        ca, sa = math.cos(ang), math.sin(ang)
+        p_j = (ca * 9.9, sa * 9.9, z_top)
+        p_r = (ca * 40.8, sa * 40.8, 21.6)
+        bm_add_strut(bm_cables, p_j, p_r, radius=0.08, segs=6)
 
-        # Tension suspension cable connecting arch tip to center Holographic Jumbotron Ring
-        j_anchor = Vector((ux * 7.6, uy * 7.6, 18.6))
-        bm_add_swept_tube(bm_cables, [tip, j_anchor], radius_x=0.09, radius_z=0.09, segs=6)
-
-    # Outer Perimeter Canopy Ring linking the 4 grand arches at Z=15.0m (open-air super-stadium crown!)
-    bm_add_ring_band(bm_arches, 23.2, 25.0, 14.4, 15.2, segs=16, rot_z_deg=11.25)
-    bm_add_ring_band(bm_arch_led, 23.0, 23.3, 14.55, 14.95, segs=16, rot_z_deg=11.25)
-
-    # Floating Octagonal Center Holographic Watch-Jumbotron Ring (Z=17.4 -> 19.6m, R=7.5m)
-    bm_add_ring_band(bm_flood_housing, 6.7, 7.65, 17.5, 19.6, segs=8, rot_z_deg=22.5)
-    bm_add_ring_band(bm_arch_led, 7.65, 7.78, 17.85, 19.25, segs=8, rot_z_deg=22.5)
-    bm_add_ring_band(bm_arch_led, 6.56, 6.70, 17.95, 19.15, segs=8, rot_z_deg=22.5)
-    bm_jumbo_gold = bmesh.new()
-    bm_add_ring_band(bm_jumbo_gold, 6.60, 7.75, 19.62, 19.90, segs=8, rot_z_deg=22.5)
-    bm_add_ring_band(bm_jumbo_gold, 6.60, 7.75, 17.20, 17.48, segs=8, rot_z_deg=22.5)
-
-    add_mesh_obj("Stadium_Roof_Arches", bm_arches, mats["steel_bright"], c_roof, smooth=True)
-    add_mesh_obj("Stadium_Arch_NeonCyan", bm_arch_led, mats["neon_cyan"], c_roof)
-    add_mesh_obj("Stadium_Floodlight_Housings", bm_flood_housing, mats["titanium_dark"], c_roof)
-    add_mesh_obj("Stadium_Floodlight_Lenses", bm_flood_lens, mats["neon_white"], c_roof)
-    add_mesh_obj("Stadium_Jumbotron_Gold", bm_jumbo_gold, mats["neon_gold"], c_roof)
-    add_mesh_obj("Stadium_Suspension_Cables", bm_cables, mats["steel_bright"], c_roof)
-
-    # =========================================================================
-    # 4. 3 ELEVATED WATCH-MASTER COMMAND PODIUMS (NORTH, EAST, WEST)
-    # =========================================================================
-    c_pod = make_collection("04_Master_Podiums", root_col)
-    bm_pod_body = bmesh.new()
-    bm_pod_gold = bmesh.new()
-    bm_pod_cyan = bmesh.new()
-    bm_pod_glass = bmesh.new()
-
-    for ang_deg in (90.0, 0.0, 180.0):
-        rad = math.radians(ang_deg)
-        nx, ny = math.cos(rad), math.sin(rad)
-        tx, ty = -ny, nx
-        rot_z = ang_deg - 90.0
-        pr = 26.8
-        px, py = nx * pr, ny * pr
-
-        # Cantilevered VIP Command Deck jutting slightly forward over inner track wall
-        bm_add_box(bm_pod_body, (8.4, 4.8, 3.8), loc=(px, py, 1.9), rot_deg=(0, 0, rot_z), bevel_w=0.10)
-        bm_add_box(bm_pod_body, (9.0, 5.2, 0.36), loc=(px - nx * 0.4, py - ny * 0.4, 3.92), rot_deg=(0, 0, rot_z), bevel_w=0.06)
-        # Golden VIP rim halo around podium deck
-        bm_add_box(bm_pod_gold, (9.1, 0.24, 0.24), loc=(px - nx * 2.95, py - ny * 2.95, 4.02), rot_deg=(0, 0, rot_z))
-        # Glass front balustrade
-        bm_add_box(bm_pod_glass, (8.2, 0.12, 1.10), loc=(px - nx * 2.65, py - ny * 2.65, 4.65), rot_deg=(0, 0, rot_z))
-        # Watch-Master Holographic Command Console in center
-        cx, cy = px - nx * 1.4, py - ny * 1.4
-        bm_add_box(bm_pod_body, (2.4, 1.0, 1.25), loc=(cx, cy, 4.72), rot_deg=(0, 0, rot_z), bevel_w=0.06)
-        bm_add_box(bm_pod_cyan, (2.1, 0.72, 0.14), loc=(cx, cy, 5.42), rot_deg=(-18.0, 0, rot_z))
-        # Twin rear telemetry antenna spires
-        for side_s in (-3.6, 3.6):
-            ax, ay = px + nx * 1.6 + tx * side_s, py + ny * 1.6 + ty * side_s
-            bm_add_cyl(bm_pod_body, 0.12, 0.26, 3.6, segs=8, loc=(ax, ay, 5.85))
-            bm_add_cyl(bm_pod_cyan, 0.16, 0.16, 0.35, segs=8, loc=(ax, ay, 7.75))
-
-    add_mesh_obj("Master_Podiums_Body", bm_pod_body, mats["titanium"], c_pod)
-    add_mesh_obj("Master_Podiums_GoldTrim", bm_pod_gold, mats["neon_gold"], c_pod)
-    add_mesh_obj("Master_Podiums_HoloCyan", bm_pod_cyan, mats["neon_cyan"], c_pod)
-    add_mesh_obj("Master_Podiums_Glass", bm_pod_glass, mats["barrier_glass"], c_pod)
-
-    # =========================================================================
-    # 5. GAMEPLAY PROPS (4 JUMP RAMPS, 4 BOOST PADS, 4 CRYSTAL POWER ORBS)
-    # =========================================================================
-    c_props = make_collection("05_Gameplay_Props", root_col)
-
-    # 5A. 4 Kinetic Jump Ramps (exact diagonal positions around R=16.6m)
-    bm_ramp_metal = bmesh.new()
-    bm_ramp_led = bmesh.new()
-    ramp_profile = [(-2.6, 0.0), (2.6, 0.0), (2.6, 1.45), (2.0, 1.45)]
-    for ang_deg in (45.0, 135.0, 225.0, 315.0):
-        rad = math.radians(ang_deg)
-        rx, ry = math.cos(rad) * 16.5, math.sin(rad) * 16.5
-        # Tangential launch orientation
-        yaw = ang_deg + 90.0
-        # Rotate extruded wedge profile cleanly: build in local XZ then orient
-        bm_add_prism_extrude(bm_ramp_metal, ramp_profile, -1.95, 1.95, loc=(rx, ry, 0.02), rot_deg=(90.0, 0.0, yaw))
-        # Side safety rails + glowing top launch guide strips
-        ty_rad = math.radians(yaw)
-        fx, fy = math.cos(ty_rad), math.sin(ty_rad)
-        sx, sy = -fy, fx
-        for side_s in (-1.92, 1.92):
-            bm_add_box(
-                bm_ramp_led,
-                (4.9, 0.16, 0.14),
-                loc=(rx + sx * side_s + fx * 0.15, ry + sy * side_s + fy * 0.15, 0.82),
-                rot_deg=(0.0, -15.5, yaw),
-            )
-    add_mesh_obj("Gameplay_JumpRamps_Body", bm_ramp_metal, mats["titanium"], c_props)
-    add_mesh_obj("Gameplay_JumpRamps_LED", bm_ramp_led, mats["neon_cyan"], c_props)
-
-    # 5B. 4 Recessed Turbo Boost Pads (cardinal N/E/S/W at R=14.4m)
-    bm_boost_base = bmesh.new()
-    bm_boost_chev = bmesh.new()
-    for ang_deg in (90.0, 0.0, -90.0, 180.0):
-        rad = math.radians(ang_deg)
-        bx, by = math.cos(rad) * 14.4, math.sin(rad) * 14.4
-        yaw = ang_deg + 90.0
-        bm_add_box(bm_boost_base, (5.2, 3.2, 0.14), loc=(bx, by, 0.07), rot_deg=(0, 0, yaw), bevel_w=0.04)
-        # 3 glowing chevron arrow bars inside each boost pad
-        yr = math.radians(yaw)
-        fx, fy = math.cos(yr), math.sin(yr)
-        for off in (-1.4, 0.0, 1.4):
-            cx, cy = bx + fx * off, by + fy * off
-            bm_add_box(bm_boost_chev, (0.34, 1.35, 0.10), loc=(cx + fx * 0.25 - fy * 0.50, cy + fy * 0.25 + fx * 0.50, 0.14), rot_deg=(0, 0, yaw + 32.0))
-            bm_add_box(bm_boost_chev, (0.34, 1.35, 0.10), loc=(cx + fx * 0.25 + fy * 0.50, cy + fy * 0.25 - fx * 0.50, 0.14), rot_deg=(0, 0, yaw - 32.0))
-    add_mesh_obj("Gameplay_BoostPads_Frame", bm_boost_base, mats["titanium_dark"], c_props)
-    add_mesh_obj("Gameplay_BoostPads_Chevrons", bm_boost_chev, mats["neon_cyan"], c_props)
-
-    # 5C. 4 Crystalline Power Orb Pedestals (sculpted faceted crystals + twin gyro rings!)
-    bm_orb_ped = bmesh.new()
-    bm_orb_gyro = bmesh.new()
-    bm_orb_crys = bmesh.new()
-    for ang_deg in (45.0, 135.0, 225.0, 315.0):
-        rad = math.radians(ang_deg)
-        ox, oy = math.cos(rad) * 10.2, math.sin(rad) * 10.2
-        # Octagonal tech emitter pedestal
-        bm_add_cyl(bm_orb_ped, 1.55, 1.95, 0.42, segs=8, loc=(ox, oy, 0.21))
-        bm_add_cyl(bm_orb_ped, 1.05, 1.30, 0.28, segs=8, loc=(ox, oy, 0.54))
-        # Twin angled holographic gold/cyan gyroscopic rings
-        for tilt_x, tilt_y in ((26.0, 18.0), (-26.0, 32.0)):
-            ring_pts = []
-            for s in range(25):
-                a = (2.0 * math.pi * s) / 24.0
-                v_loc = Vector((math.cos(a) * 1.45, math.sin(a) * 1.45, 0.0))
-                v_rot = Euler((math.radians(tilt_x), math.radians(tilt_y), rad), "XYZ").to_matrix() @ v_loc
-                ring_pts.append(Vector((ox, oy, 2.25)) + v_rot)
-            bm_add_swept_tube(bm_orb_gyro, ring_pts, radius_x=0.075, radius_z=0.075, segs=6)
-        # Levitating sculpted octahedron energy crystal
-        m_crys = Matrix.Translation((ox, oy, 2.25)) @ Matrix.Diagonal((0.78, 0.78, 1.25, 1.0))
-        bmesh.ops.create_icosphere(bm_orb_crys, subdivisions=1, radius=1.0, matrix=m_crys)
-
-    add_mesh_obj("Gameplay_PowerOrb_Pedestals", bm_orb_ped, mats["titanium"], c_props)
-    add_mesh_obj("Gameplay_PowerOrb_GyroRings", bm_orb_gyro, mats["neon_gold"], c_props, smooth=True)
-    add_mesh_obj("Gameplay_PowerOrb_Crystals", bm_orb_crys, mats["neon_magenta"], c_props)
-
-    # =========================================================================
-    # 6. ELEVATED ENERGY BRIDGE & GIANT CHRONOMETER AFK WATCH CHARGING PLAZA
-    # =========================================================================
-    c_afk = make_collection("06_AFK_Watch_Plaza", root_col)
-
-    bm_afk_ti = bmesh.new()
-    bm_afk_dk = bmesh.new()
-    bm_afk_gold = bmesh.new()
-    bm_afk_cyan = bmesh.new()
-    bm_afk_gold_led = bmesh.new()
-    bm_afk_crys = bmesh.new()
-
-    # Elevated Bridge connecting Gateway (y=-23.6) to AFK Watch Plaza (y=-33.0)
-    bm_add_box(bm_afk_dk, (8.8, 11.2, 0.95), loc=(0, -28.6, -0.45), bevel_w=0.08)
-    bm_add_box(bm_afk_ti, (7.6, 10.6, 0.14), loc=(0, -28.6, 0.04), bevel_w=0.03)
-    for sx in (-4.15, 4.15):
-        bm_add_box(bm_afk_ti, (0.55, 10.8, 1.15), loc=(sx, -28.6, 0.58), bevel_w=0.06)
-        bm_add_box(bm_afk_cyan, (0.24, 10.6, 0.24), loc=(sx, -28.6, 1.22))
-        for py_post in (-25.5, -28.6, -31.7):
-            bm_add_box(bm_afk_ti, (0.85, 0.85, 1.95), loc=(sx, py_post, 0.98), bevel_w=0.05)
-            bm_add_box(bm_afk_gold_led, (0.62, 0.62, 0.22), loc=(sx, py_post, 2.02))
-    # Bridge deck guiding neon chevrons
-    for py_c in (-26.0, -28.6, -31.2):
-        bm_add_box(bm_afk_cyan, (4.8, 0.24, 0.06), loc=(0, py_c, 0.12))
-
-    # Giant Chronometer Watch-Case AFK Plaza centered at (0, -43.5, 0)
-    wy = -43.50
-    # Stepped watch case foundation + dark watch face dial
-    bm_add_cyl(bm_afk_dk, 11.8, 12.6, 1.60, segs=48, loc=(0, wy, -0.82))
-    bm_add_cyl(bm_afk_ti, 10.6, 10.9, 0.22, segs=48, loc=(0, wy, 0.02))
-    # Raised metallic brushed-gold outer chronometer bezel ring
-    bm_add_ring_band(bm_afk_gold, 10.35, 11.45, 0.04, 0.65, segs=48, loc=(0, wy, 0))
-    bm_add_ring_band(bm_afk_gold_led, 10.65, 11.15, 0.62, 0.82, segs=48, loc=(0, wy, 0))
-    # Inner glowing cyan chronometer dial ring
-    bm_add_ring_band(bm_afk_cyan, 6.2, 6.65, 0.08, 0.22, segs=48, loc=(0, wy, 0))
-    bm_add_ring_band(bm_afk_cyan, 2.4, 2.75, 0.10, 0.24, segs=36, loc=(0, wy, 0))
-
-    # Watch-strap lugs (North connecting to bridge & South sculptural lug extensions)
-    for sy_lug in (-1.0, 1.0):
-        for sx_lug in (-5.6, 5.6):
-            bm_add_box(bm_afk_ti, (2.2, 3.6, 1.25), loc=(sx_lug, wy + sy_lug * 11.2, -0.15), rot_deg=(0, 0, sx_lug * sy_lug * 2.2), bevel_w=0.08)
-
-    # Sculpted Watch Crown + Twin Chronograph Side Pushers (+X East side of Watch Plaza!)
-    bm_add_cyl(bm_afk_ti, 1.75, 1.85, 2.6, segs=24, loc=(12.35, wy, 0.15), rot_deg=(0, 90, 0))
-    bm_add_cyl(bm_afk_gold, 1.95, 1.95, 0.55, segs=24, loc=(13.55, wy, 0.15), rot_deg=(0, 90, 0))
-    bm_add_cyl(bm_afk_gold_led, 1.35, 1.35, 0.25, segs=24, loc=(13.90, wy, 0.15), rot_deg=(0, 90, 0))
-    # Twin chronograph pushers at +32 deg and -32 deg on the +X bezel
-    for p_ang in (-30.0, 30.0):
-        pr = math.radians(p_ang)
-        bm_add_cyl(bm_afk_ti, 0.72, 0.82, 2.1, segs=16, loc=(math.cos(pr) * 11.8, wy + math.sin(pr) * 11.8, 0.15), rot_deg=(0, 90, p_ang))
-        bm_add_cyl(bm_afk_gold, 0.92, 0.92, 0.42, segs=16, loc=(math.cos(pr) * 12.85, wy + math.sin(pr) * 12.85, 0.15), rot_deg=(0, 90, p_ang))
-
-    # 12 Sculpted Metallic & Glowing Hour Index Markers on Watch Dial
-    for h in range(12):
-        ang = h * 30.0
-        rad = math.radians(ang)
-        is_cardinal = (h % 3 == 0)
-        r_m = 8.75
-        bm_add_box(
-            bm_afk_gold_led if is_cardinal else bm_afk_cyan,
-            (1.65 if is_cardinal else 1.05, 0.42 if is_cardinal else 0.24, 0.16),
-            loc=(math.cos(rad) * r_m, wy + math.sin(rad) * r_m, 0.18),
-            rot_deg=(0, 0, ang),
-        )
-
-    # Sculpted Articulated Watch Hands (pointing ~10:10 aesthetic!)
-    bm_add_box(bm_afk_gold_led, (4.8, 0.56, 0.22), loc=(-1.9, wy + 1.1, 0.28), rot_deg=(0, 0, 150.0))
-    bm_add_box(bm_afk_cyan, (6.8, 0.36, 0.26), loc=(2.8, wy + 1.6, 0.34), rot_deg=(0, 0, 30.0))
-
-    # Central Levitating AFK Chronometer Charging Spire & Dual Gyro Rings (replaces old pink blob!)
-    bm_add_cyl(bm_afk_ti, 1.9, 2.5, 0.65, segs=12, loc=(0, wy, 0.35))
-    bm_add_cyl(bm_afk_gold, 1.4, 1.6, 0.30, segs=12, loc=(0, wy, 0.80))
-    for tilt_x, tilt_y, rad_r in ((28.0, 15.0, 2.55), (-32.0, 22.0, 3.15)):
-        ring_pts = []
-        for s in range(33):
-            a = (2.0 * math.pi * s) / 32.0
-            v_loc = Vector((math.cos(a) * rad_r, math.sin(a) * rad_r, 0.0))
-            v_rot = Euler((math.radians(tilt_x), math.radians(tilt_y), 0.0), "XYZ").to_matrix() @ v_loc
-            ring_pts.append(Vector((0, wy, 3.6)) + v_rot)
-        bm_add_swept_tube(bm_afk_gold_led if rad_r < 2.8 else bm_afk_cyan, ring_pts, radius_x=0.11, radius_z=0.11, segs=8)
-    m_afk_crys = Matrix.Translation((0, wy, 3.6)) @ Matrix.Diagonal((1.15, 1.15, 2.05, 1.0))
-    bmesh.ops.create_icosphere(bm_afk_crys, subdivisions=1, radius=1.0, matrix=m_afk_crys)
-
-    add_mesh_obj("AFK_Plaza_Titanium", bm_afk_ti, mats["titanium"], c_afk, smooth=True)
-    add_mesh_obj("AFK_Plaza_DarkBase", bm_afk_dk, mats["titanium_dark"], c_afk, smooth=True)
-    add_mesh_obj("AFK_Watch_BezelGold", bm_afk_gold, mats["gold_metal"], c_afk, smooth=True)
-    add_mesh_obj("AFK_Watch_NeonCyan", bm_afk_cyan, mats["neon_cyan"], c_afk, smooth=True)
-    add_mesh_obj("AFK_Watch_NeonGold", bm_afk_gold_led, mats["neon_gold"], c_afk, smooth=True)
-    add_mesh_obj("AFK_Core_EnergyCrystal", bm_afk_crys, mats["neon_magenta"], c_afk)
-
-    return root_col
+    add_mesh_obj("Jumbotron_Frame", bm_frame, mats["steel_dark"], col)
+    add_mesh_obj("Jumbotron_HoloScreen", bm_screen, mats["jumbotron_screen"], col)
+    add_mesh_obj("Jumbotron_CyanCircuit", bm_neon, mats["neon_cyan"], col)
+    add_mesh_obj("Jumbotron_Cables", bm_cables, mats["steel_truss"], col)
 
 
 # ---------------------------------------------------------------------------
-# Cycles Renderer (OptiX/CUDA GPU on Colab G4 + Clean CPU Fallback)
+# Master Assembly
+# ---------------------------------------------------------------------------
+
+def build_anime_watch_car_arena(mats):
+    root = make_collection("WatchCar_BattleLeague_Arena")
+    build_arena_floor(mats, make_collection("01_ArenaFloor_WatchDial", root))
+    build_boost_pads_and_ramps(mats, make_collection("02_BoostPads_JumpRamps", root))
+    build_energy_barrier(mats, make_collection("03_EnergyBarrier", root))
+    build_master_podiums_and_tunnels(mats, make_collection("04_MasterPodiums_Tunnels", root))
+    build_stadium_grandstands(mats, make_collection("05_Grandstands", root))
+    build_stadium_dome_and_exterior(mats, make_collection("06_DomeRoof_Exterior", root))
+    build_jumbotron_ring(mats, make_collection("07_Jumbotron_Ring", root))
+
+
+# ---------------------------------------------------------------------------
+# Cycles Bright Daytime Anime-Studio Lighting & Multi-Angle Renderer
 # ---------------------------------------------------------------------------
 
 def enable_gpu_cycles(scene):
-    prefs = bpy.context.preferences.addons.get("cycles")
-    if prefs is None:
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+    except Exception:
         return False
-    cprefs = prefs.preferences
-    for backend in ("OPTIX", "CUDA"):
+    for backend in ("OPTIX", "CUDA", "HIP", "ONEAPI"):
         try:
-            cprefs.compute_device_type = backend
-            cprefs.get_devices()
-            found = False
-            for d in cprefs.devices:
-                if d.type == backend:
-                    d.use = True
-                    found = True
-                else:
-                    d.use = False
-            if found:
+            prefs.compute_device_type = backend
+            prefs.get_devices()
+            gpus = [d for d in prefs.devices if d.type != "CPU"]
+            if gpus:
+                for d in prefs.devices:
+                    d.use = d.type != "CPU"
                 scene.cycles.device = "GPU"
-                try:
-                    scene.cycles.use_denoising = True
-                    denoisers = [i.identifier for i in scene.cycles.bl_rna.properties["denoiser"].enum_items]
-                    if backend == "OPTIX" and "OPTIX" in denoisers:
-                        scene.cycles.denoiser = "OPTIX"
-                    elif "OPENIMAGEDENOISE" in denoisers:
-                        scene.cycles.denoiser = "OPENIMAGEDENOISE"
-                except Exception:
-                    pass
-                print(f"[Cycles] Enabled GPU backend: {backend} (denoising={scene.cycles.use_denoising})")
                 return True
         except Exception:
             continue
     return False
 
 
-def setup_render_environment(mats, res_x, res_y, samples, use_gpu=False):
+def setup_daytime_render_env(res_x, res_y, samples, use_gpu=False):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = samples
     scene.cycles.use_adaptive_sampling = True
-    scene.cycles.adaptive_threshold = 0.02 if use_gpu else 0.03
+    scene.cycles.adaptive_threshold = 0.03
     scene.cycles.use_denoising = False
     if use_gpu:
         enable_gpu_cycles(scene)
@@ -781,10 +979,9 @@ def setup_render_environment(mats, res_x, res_y, samples, use_gpu=False):
         except Exception:
             pass
 
-    scene.cycles.max_bounces = 5
+    scene.cycles.max_bounces = 4
     scene.cycles.diffuse_bounces = 2
     scene.cycles.glossy_bounces = 2
-    scene.cycles.transmission_bounces = 3
     scene.cycles.transparent_max_bounces = 4
     scene.cycles.sample_clamp_direct = 8.0
     scene.cycles.sample_clamp_indirect = 2.5
@@ -795,10 +992,10 @@ def setup_render_environment(mats, res_x, res_y, samples, use_gpu=False):
 
     transforms = [i.identifier for i in scene.view_settings.bl_rna.properties["view_transform"].enum_items]
     scene.view_settings.view_transform = "AgX" if "AgX" in transforms else "Filmic"
-    scene.view_settings.exposure = 0.30
+    scene.view_settings.exposure = 0.15
 
-    # Procedural Cyber-Twilight Sky Dome (deep midnight zenith -> luminous horizon glow)
-    world = bpy.data.worlds.new("ArenaNightSky")
+    # Clean Bright Daytime White-Sky Backdrop (matching the 4 anime concept views!)
+    world = bpy.data.worlds.new("AnimeDaylightSky")
     scene.world = world
     world.use_nodes = True
     nt = world.node_tree
@@ -807,54 +1004,41 @@ def setup_render_environment(mats, res_x, res_y, samples, use_gpu=False):
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     cr = ramp.color_ramp
-    cr.interpolation = "B_SPLINE"
-    cr.elements[0].position = 0.00
-    cr.elements[0].color = (0.014, 0.024, 0.046, 1.0)
-    cr.elements[1].position = 0.16
-    cr.elements[1].color = (0.048, 0.095, 0.180, 1.0)
-    e2 = cr.elements.new(0.45)
-    e2.color = (0.022, 0.042, 0.092, 1.0)
-    e3 = cr.elements.new(0.95)
-    e3.color = (0.008, 0.014, 0.032, 1.0)
+    cr.elements[0].position = 0.0
+    cr.elements[0].color = (0.94, 0.96, 0.99, 1.0)
+    cr.elements[1].position = 0.85
+    cr.elements[1].color = (0.86, 0.92, 0.99, 1.0)
     bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = 1.45
+    bg.inputs["Strength"].default_value = 1.15
     out = nt.nodes.new("ShaderNodeOutputWorld")
     nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
     nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
 
-    # Environment-only background plaza deck (NOT exported to .glb!)
     env_col = make_collection("RenderEnvOnly")
-    horizon_mat = make_pbr_mat("Env_MidnightPlaza", (0.014, 0.022, 0.040), metallic=0.22, roughness=0.46)
-    bm_sea = bmesh.new()
-    bm_add_cyl(bm_sea, 260.0, 260.0, 0.4, segs=64, loc=(0, -14, -2.45))
-    add_mesh_obj("Env_HorizonDeck", bm_sea, horizon_mat, env_col)
 
-    # Subtle glowing distant horizon tech rings
-    bm_hring = bmesh.new()
-    bm_add_ring_band(bm_hring, 68.0, 68.6, -2.24, -2.14, segs=64, loc=(0, -10, 0))
-    bm_add_ring_band(bm_hring, 110.0, 110.8, -2.24, -2.14, segs=64, loc=(0, -10, 0))
-    add_mesh_obj("Env_HorizonRings", bm_hring, mats["neon_cyan"], env_col)
+    # Crisp daylight sun key light
+    sun_d = bpy.data.lights.new("DaylightSun", type="SUN")
+    sun_d.energy = 3.2
+    sun_d.angle = math.radians(2.5)
+    sun_d.color = (1.0, 0.98, 0.95)
+    sun_o = bpy.data.objects.new("DaylightSun", sun_d)
+    env_col.objects.link(sun_o)
+    sun_o.rotation_euler = Euler((math.radians(48.0), math.radians(16.0), math.radians(-32.0)), "XYZ")
 
-    def add_area(name, loc, target, energy, sx, sy, color):
-        ld = bpy.data.lights.new(name=name, type="AREA")
-        ld.shape = "RECTANGLE"
-        ld.size = sx
-        ld.size_y = sy
-        ld.energy = energy
-        ld.color = color
-        lo = bpy.data.objects.new(name, ld)
-        env_col.objects.link(lo)
-        lo.location = Vector(loc)
-        lo.rotation_euler = (Vector(target) - lo.location).to_track_quat("-Z", "Y").to_euler()
+    # Soft overhead daylight dome fill so recessed bleachers & floor stay super clean (low noise!)
+    fill_d = bpy.data.lights.new("SkyFill", type="AREA")
+    fill_d.shape = "DISK"
+    fill_d.size = 90.0
+    fill_d.energy = 110000.0
+    fill_d.color = (0.90, 0.95, 1.0)
+    fill_o = bpy.data.objects.new("SkyFill", fill_d)
+    env_col.objects.link(fill_o)
+    fill_o.location = Vector((-25.0, 20.0, 82.0))
+    fill_o.rotation_euler = (Vector((0, 0, 2)) - fill_o.location).to_track_quat("-Z", "Y").to_euler()
 
-    # Dramatic night-stadium moonlight + rim + AFK accent
-    add_area("StadiumMoonKey", (42.0, -34.0, 62.0), (0, -8, 2), 145000.0, 42.0, 42.0, (0.86, 0.93, 1.0))
-    add_area("StadiumRimBack", (-48.0, 40.0, 40.0), (0, 0, 6), 88000.0, 36.0, 24.0, (0.50, 0.80, 1.0))
-    add_area("AFKAccentTop", (12.0, -52.0, 26.0), (0, -43.5, 1), 24000.0, 16.0, 16.0, (1.0, 0.92, 0.78))
-
-    # Selective LED bloom glare
+    # Subtle bloom for glowing cyan Watch-Dial & boost chevrons
     try:
         scene.use_nodes = True
         tree = scene.node_tree
@@ -863,9 +1047,9 @@ def setup_render_environment(mats, res_x, res_y, samples, use_gpu=False):
         glare = tree.nodes.new("CompositorNodeGlare")
         glare.glare_type = "FOG_GLOW"
         glare.quality = "MEDIUM"
-        glare.threshold = 2.6
+        glare.threshold = 2.4
         glare.size = 6
-        glare.mix = -0.35
+        glare.mix = -0.45
         comp = tree.nodes.new("CompositorNodeComposite")
         tree.links.new(rl.outputs["Image"], glare.inputs["Image"])
         tree.links.new(glare.outputs["Image"], comp.inputs["Image"])
@@ -875,23 +1059,28 @@ def setup_render_environment(mats, res_x, res_y, samples, use_gpu=False):
     return env_col
 
 
-def render_camera(name, loc, target, lens, out_path):
+def render_camera(name, loc, target, lens, out_path, ortho_scale=None):
     scene = bpy.context.scene
     cdata = bpy.data.cameras.new(name)
-    cdata.lens = lens
-    cdata.clip_end = 600.0
+    if ortho_scale is not None:
+        cdata.type = "ORTHO"
+        cdata.ortho_scale = ortho_scale
+    else:
+        cdata.type = "PERSP"
+        cdata.lens = lens
+    cdata.clip_end = 800.0
     cam = bpy.data.objects.new(name, cdata)
     bpy.context.scene.collection.objects.link(cam)
     cam.location = Vector(loc)
     cam.rotation_euler = (Vector(target) - cam.location).to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam
     scene.render.filepath = out_path
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     bpy.ops.render.render(write_still=True)
 
 
 def export_stadium_glb(out_glb):
     os.makedirs(os.path.dirname(os.path.abspath(out_glb)), exist_ok=True)
-    # Export ONLY the stadium & AFK plaza meshes (before creating RenderEnvOnly!)
     bpy.ops.export_scene.gltf(
         filepath=out_glb,
         export_format="GLB",
@@ -900,8 +1089,9 @@ def export_stadium_glb(out_glb):
         export_apply=True,
     )
     kb = os.path.getsize(out_glb) / 1024.0
-    tris = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH")
-    print(f"[GLB] Exported {out_glb} ({kb:.1f} KB, {tris:,} polygons, {len(bpy.data.objects)} modular meshes)")
+    polys = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH")
+    max_part = max((len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), default=0)
+    print(f"[GLB] Exported {out_glb} ({kb:.1f} KB, {polys:,} polys across {len(bpy.data.objects)} modular parts, max part={max_part:,})")
 
 
 def main():
@@ -911,9 +1101,11 @@ def main():
     out_glb = "assets/3d/map/watch_car_arena.glb"
     out_hero = "docs/renders/sculta_arena_pbr.png"
     out_pov = "docs/renders/blender_arena_track_pov.png"
+    out_top = "docs/renders/blender_arena_topdown.png"
+    out_ext = "docs/renders/blender_arena_exterior.png"
     use_gpu = False
-    res_x, res_y = 1440, 860
-    samples = 28
+    res_x, res_y = 1280, 720
+    samples = 24
 
     i = 0
     while i < len(args):
@@ -924,6 +1116,10 @@ def main():
             out_hero = args[i + 1]; i += 2
         elif a == "--pov":
             out_pov = args[i + 1]; i += 2
+        elif a == "--topdown":
+            out_top = args[i + 1]; i += 2
+        elif a == "--exterior":
+            out_ext = args[i + 1]; i += 2
         elif a == "--gpu":
             use_gpu = True; i += 1
         elif a == "--res":
@@ -936,24 +1132,34 @@ def main():
 
     clear_scene()
     mats = create_materials()
-    build_watch_car_stadium(mats)
+    build_anime_watch_car_arena(mats)
 
-    # 1. Export clean modular Roblox-ready .glb BEFORE adding render-only floor/lights
+    # 1. Export clean modular Roblox-ready .glb BEFORE adding render-only lights
     if out_glb:
         export_stadium_glb(out_glb)
 
-    # 2. Setup night-stadium Cycles lighting & render Hero Aerial + Track POV shots
-    setup_render_environment(mats, res_x, res_y, samples, use_gpu=use_gpu)
+    # 2. Render all 4 angles matching docs/concepts/arena_anime/01..04
+    setup_daytime_render_env(res_x, res_y, samples, use_gpu=use_gpu)
 
     if out_hero:
-        os.makedirs(os.path.dirname(os.path.abspath(out_hero)), exist_ok=True)
-        render_camera("HeroAerialCam", (52.0, -82.0, 44.0), (0.0, -11.0, 3.5), 34.0, out_hero)
-        print(f"[Render] Saved Hero Aerial -> {out_hero}")
+        # Aerial 3/4 framing ALL 4 Master Podiums, Watch-Dial, bleachers, white roof ring & Jumbotron!
+        render_camera("HeroAerialCam", (0.0, -96.0, 90.0), (0.0, 1.0, 4.0), 34.0, out_hero)
+        print(f"[Render] Hero Aerial -> {out_hero}")
 
     if out_pov:
-        os.makedirs(os.path.dirname(os.path.abspath(out_pov)), exist_ok=True)
-        render_camera("TrackPOVCam", (-13.5, -18.5, 4.2), (6.0, 12.0, 5.2), 26.0, out_pov)
-        print(f"[Render] Saved Track POV -> {out_pov}")
+        # Ground-level Track POV on outer track showing curved track, jump ramp, dial, NW/NE podiums & floating Jumbotron!
+        render_camera("TrackPOVCam", (-4.0, -27.2, 4.5), (1.0, 12.0, 7.6), 19.5, out_pov)
+        print(f"[Render] Track POV -> {out_pov}")
+
+    if out_top:
+        # Pure 90-deg Top-Down framing entire circular stadium dome with clean white margin (16:9 ortho_scale=205)
+        render_camera("TopDownCam", (0.0, -0.01, 160.0), (0.0, 0.0, 0.0), 50.0, out_top, ortho_scale=205.0)
+        print(f"[Render] Top-Down 90 -> {out_top}")
+
+    if out_ext:
+        # Exterior 3/4 framing entire circular stadium, stepped concrete plaza, Main Entrance & Jumbotron!
+        render_camera("ExteriorCam", (22.0, -148.0, 48.0), (0.0, 0.0, 10.0), 40.0, out_ext)
+        print(f"[Render] Exterior Side -> {out_ext}")
 
 
 if __name__ == "__main__":

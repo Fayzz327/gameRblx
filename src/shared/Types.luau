@@ -1,5 +1,22 @@
 --!strict
 
+export type ServerRole = "Hub" | "PvPArena" | "PvEFarming"
+
+export type PvpMode = "Casual1v1" | "Casual2v2" | "Ranked" | "FFA"
+
+export type NpcRank = "Minion" | "Elite" | "Boss" | "ApexBoss"
+
+export type FarmingZoneDef = {
+	Tier: number,
+	Id: string,
+	DisplayName: string,
+	MinLevel: number,
+	RecommendedMinLevel: number,
+	RecommendedMaxLevel: number,
+	AccentColor: Color3,
+	Description: string,
+}
+
 export type MatchPhase = "Lobby" | "Countdown" | "InProgress" | "Intermission"
 
 export type WatchCommandType = "SummonCar" | "RecallCar" | "ActivateBoost" | "FireWeapon" | "ToggleShield"
